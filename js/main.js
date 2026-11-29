@@ -360,6 +360,22 @@ async function select(id) {
 // ─────────────────────────────────────────────────────────────
 //  Scale bar + zoom overlay
 // ─────────────────────────────────────────────────────────────
+const LABELS = {
+  about: ["About me", "Say hi to SD-01"], contact: ["Contact", "Open comms"], experience: ["Experience", "Read the flight log"], resume: ["Resume", "Grab the PDF"],
+  skills: ["Skills", "Tool wall"], "trash-robot": ["Trash robot", "Open project"], tinyml: ["TinyML", "Open project"], r2: ["R2 build", "In progress"],
+  combat: ["Combat robotics", "Batmobile · 4th place"], bio: ["Bio-robotics", "Where I'm headed"]
+};
+const labelEls = new Map();
+function onLabels(list) {
+  const layer = $("#labels"); const seen = new Set();
+  const hidden = document.body.classList.contains("panel-open") || modal.classList.contains("open") || combatEl.classList.contains("open");
+  for (const l of hidden ? [] : list) {
+    seen.add(l.id); let el = labelEls.get(l.id);
+    if (!el) { const [t, sub] = LABELS[l.id] || [l.id, ""]; el = document.createElement("button"); el.className = "tag3d"; el.innerHTML = `<b>${t}</b><small>${sub} →</small>`; el.onclick = () => select(l.id); layer.appendChild(el); labelEls.set(l.id, el); }
+    el.style.transform = `translate(${l.x}px, ${l.y}px) translate(-50%, -100%)`; el.classList.add("show"); el.classList.toggle("hot", l.hot);
+  }
+  labelEls.forEach((el, id) => { if (!seen.has(id)) el.classList.remove("show"); });
+}
 const HINTS = {
   space: "Click the <b>ship</b> to board",
   cockpit: "Comms · flight log · resume  ·  <b>← →</b> to walk the ship",
@@ -367,8 +383,9 @@ const HINTS = {
   workbench: "Projects on the bench · hover the <b>lightsaber</b>",
   terrarium: "Click the <b>terrarium</b> · where I'm headed"
 };
+const ROOM_ICONS = { space: "✦", cockpit: "◎", lounge: "☕", workbench: "⚙", terrarium: "❦" };
 function buildScalebar(levels) {
-  $("#scalebar").innerHTML = levels.map((l, i) => `<button data-level="${i}" aria-label="${l.title}"><span class="sb-tick"></span><span class="sb-text"><b>${l.title}</b><small>${l.sub}</small></span></button>`).join("");
+  $("#scalebar").innerHTML = levels.map((l, i) => `<button data-level="${i}" aria-label="${l.title}"><span class="sb-ico">${ROOM_ICONS[l.key] || "•"}</span><span class="sb-tip"><b>${l.title}</b><small>${l.sub}</small></span></button>`).join("");
   $("#scalebar").onclick = e => { const b = e.target.closest("[data-level]"); if (!b || !workshop) return; closePanelQuiet(); workshop.setEnabled(true); workshop.goTo(+b.dataset.level); };
 }
 function onLevel(L, phase) {
@@ -433,7 +450,7 @@ async function boot3D() {
   }
   try {
     const { createWorld } = await import("./scene.js");
-    workshop = createWorld($("#scene"), { onSelect: select, onHover, onLevel, onReady: () => { ready = true; } });
+    workshop = createWorld($("#scene"), { onSelect: select, onHover, onLevel, onLabels, onReady: () => { ready = true; } });
     buildScalebar(workshop.levels);
     if (!lines) setTimeout(() => workshop.startIntro(), 300);
     if (document.body.classList.contains("std-mode")) workshop.pause();

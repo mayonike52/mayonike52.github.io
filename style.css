@@ -467,3 +467,26 @@ body[data-level="space"] .hud-hint b { color: #fff; }
 #hyperflash { position: fixed; inset: 0; z-index: 25; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(235,242,255,.95), rgba(180,200,255,.5) 40%, transparent 75%); opacity: 0; }
 #hyperflash.go { animation: hyperflash .7s ease-out; }
 @keyframes hyperflash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+
+/* floating 3D labels (interior) */
+#labels { position: fixed; inset: 0; z-index: 9; pointer-events: none; }
+.tag3d { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; justify-items: center; gap: 1px; padding: 7px 12px 8px; border-radius: 12px;
+  background: rgba(244, 241, 246, .94); color: var(--ink); box-shadow: 0 8px 24px -8px rgba(0,0,0,.55); opacity: 0; transition: opacity .25s ease, scale .2s ease; white-space: nowrap; }
+.tag3d::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+.tag3d.show { opacity: 1; }
+.tag3d b { font-family: var(--display); font-size: 13px; font-weight: 600; }
+.tag3d small { font-family: var(--mono); font-size: 10px; color: var(--orange-deep); }
+.tag3d:hover, .tag3d.hot { background: #fff; scale: 1.06; }
+body.panel-open #labels, body.std-mode #labels { display: none; }
+
+/* slim icon rail */
+#scalebar { left: 12px; padding: 6px; gap: 2px; border-radius: 14px; }
+#scalebar button { grid-template-columns: 1fr; padding: 0; width: 36px; height: 36px; place-items: center; border-radius: 10px; }
+#scalebar button::after { display: none !important; }
+.sb-ico { font-size: 15px; color: #b7c1da; line-height: 1; }
+#scalebar button.active { background: rgba(227,169,189,.22); }
+#scalebar button.active .sb-ico { color: #f0c3d3; }
+.sb-tip { position: absolute; left: 46px; top: 50%; transform: translateY(-50%); padding: 6px 10px; border-radius: 8px; background: rgba(20,24,40,.92); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; text-align: left; }
+#scalebar button:hover .sb-tip { opacity: 1; }
+.sb-tip b { display: block; font-family: var(--mono); font-size: 12px; color: #e3e8f4; }
+.sb-tip small { display: block; font-size: 11px; color: #9aa6c4; }

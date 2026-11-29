@@ -5,10 +5,28 @@
 import { THREE } from "./three/lib.js";
 import { buildSpace } from "./three/space.js";
 import { buildShip } from "./three/ship.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+// tilt-shift: blur grows away from a horizontal focus band (miniature look)
+const TiltShift = {
+  uniforms: { tDiffuse: { value: null }, delta: { value: new THREE.Vector2(1 / 1024, 0) }, focus: { value: 0.52 }, range: { value: 0.42 }, amount: { value: 2.2 } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 delta; uniform float focus, range, amount; varying vec2 vUv;
+    void main(){ float d = clamp(abs(vUv.y - focus) / range, 0.0, 1.0); vec2 o = delta * amount * d * d;
+      vec4 c = texture2D(tDiffuse, vUv) * 0.2270270270;
+      c += (texture2D(tDiffuse, vUv + o * 1.3846153846) + texture2D(tDiffuse, vUv - o * 1.3846153846)) * 0.3162162162;
+      c += (texture2D(tDiffuse, vUv + o * 3.2307692308) + texture2D(tDiffuse, vUv - o * 3.2307692308)) * 0.0702702703;
+      gl_FragColor = c; }`
+};
+const RAIL = 56; // px reserved on the left for the room rail (interior only)
 
 const BASE_FOV = 38;
 
-export function createWorld(container, { onSelect, onHover, onReady, onLevel } = {}) {
+export function createWorld(container, { onSelect, onHover, onReady, onLevel, onLabels } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -19,6 +37,11 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel } =
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x000000, 200, 400);
   const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.05, 400);
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.55, 0.45, 0.82); composer.addPass(bloom);
+  const tiltH = new ShaderPass(TiltShift), tiltV = new ShaderPass(TiltShift); composer.addPass(tiltH); composer.addPass(tiltV);
+  composer.addPass(new OutputPass());
 
   const makeWorld = (build) => {
     const root = new THREE.Group(); root.visible = false; scene.add(root);
@@ -47,6 +70,13 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel } =
     scene.background = new THREE.Color(bg); scene.fog.color.setHex(bg);
     scene.fog.near = isShip ? 14 : 200; scene.fog.far = isShip ? 32 : 400;
     renderer.toneMappingExposure = isShip ? 1.15 : 1.05;
+    if (typeof applyOffset === "function") applyOffset(isShip);
+  }
+  function applyOffset(isShip = ship.root.visible) {
+    const w = container.clientWidth, h = container.clientHeight;
+    if (isShip && w > 760) camera.setViewOffset(w, h, -RAIL, 0, w, h); else camera.clearViewOffset();
+    tiltH.enabled = tiltV.enabled = isShip; bloom.strength = isShip ? 0.55 : 0.8;
+    camera.updateProjectionMatrix();
   }
   applyWorld(false);
 
@@ -153,10 +183,30 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel } =
 
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
-    renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h); composer.setSize(w, h); camera.aspect = w / h;
+    tiltH.uniforms.delta.value.set(1 / w, 0); tiltV.uniforms.delta.value.set(0, 1 / h);
+    applyOffset();
     if (!focused && !tween.active) camera.position.copy(fitHome());
   }
   window.addEventListener("resize", resize); resize();
+
+  // ── floating labels over focusable things in the current room ──
+  const labelBoxes = new Map(); const tmp = new THREE.Vector3(), box3 = new THREE.Box3();
+  let frameN = 0;
+  function computeLabels() {
+    if (!inShip() || transitioning || focused || tween.active) return [];
+    const room = ship.rooms[stop - 1], out = [];
+    const r = el.getBoundingClientRect();
+    for (const g of ship.interactables) {
+      const info = g.userData.interactive; if (!info.focus || ship.roomOf(info.id) !== stop - 1) continue;
+      if (info.id === "about") { g.getWorldPosition(tmp); tmp.y += 1.15; }
+      else { if (!labelBoxes.has(g)) { box3.setFromObject(g); labelBoxes.set(g, new THREE.Vector3((box3.min.x + box3.max.x) / 2, box3.max.y + 0.18, (box3.min.z + box3.max.z) / 2)); } tmp.copy(labelBoxes.get(g)); }
+      if (Math.abs(tmp.x - room.x) > 5) continue;
+      tmp.project(camera); if (tmp.z > 1) continue;
+      out.push({ id: info.id, x: r.left + (tmp.x + 1) / 2 * r.width, y: r.top + (1 - tmp.y) / 2 * r.height, hot: hovered === g });
+    }
+    return out;
+  }
 
   // ── loop ──
   const clock = new THREE.Clock();
@@ -183,10 +233,11 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel } =
     state.hovered = hovered; state.focused = focused;
     (inShip() ? ship : space).update(t, dt, state);
     if (!introNotified && space.introDone && enabled) { introNotified = true; onLevel && onLevel(STOPS[0], "intro-done"); }
-    renderer.render(scene, camera);
+    composer.render();
+    if (onLabels && (frameN++ % 2 === 0)) onLabels(computeLabels());
   }
   // compile both worlds up front
-  applyWorld(true); renderer.compile(scene, camera); applyWorld(false); renderer.compile(scene, camera);
+  applyWorld(true); renderer.compile(scene, camera); applyWorld(false); renderer.compile(scene, camera); resize();
   renderer.setAnimationLoop(frame);
   requestAnimationFrame(() => { onLevel && onLevel(STOPS[0], "done"); onReady && onReady(); });
 

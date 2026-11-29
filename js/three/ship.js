@@ -142,10 +142,22 @@ export function buildShip({ root, register }) {
     const X = 0;
     // curved sofa around the holo-table
     const TX = X + 0.7, TZ = -1.0;
-    const sofaM = mat(0x9a6f86, { roughness: 0.85 });
-    const seatRing = shadow(new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.38, 12, 48, Math.PI * 1.15), sofaM)); seatRing.rotation.x = Math.PI / 2; seatRing.rotation.z = Math.PI * 0.92; seatRing.scale.z = 0.55; at(root, seatRing, TX, 0.45, TZ);
-    const backRing = shadow(new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.2, 10, 48, Math.PI * 1.15), mat(0x7f5a72, { roughness: 0.85 }))); backRing.rotation.x = Math.PI / 2; backRing.rotation.z = Math.PI * 0.92; backRing.scale.z = 2.6; at(root, backRing, TX, 0.85, TZ);
-    for (let i = 0; i < 4; i++) { const a = Math.PI * (0.98 + i * 0.27); at(root, box(0.42, 0.32, 0.18, [P.rose, P.powder, P.butter, P.blush][i], 0.08), TX + Math.cos(a) * 1.95, 0.85, TZ - Math.sin(a) * 1.95).rotation.y = a + Math.PI / 2; }
+    const sofaM = mat(0x9a6f86, { roughness: 0.85 }), sofaB = mat(0x7f5a72, { roughness: 0.85 });
+    const SEG = 7, R = 1.85;
+    for (let i = 0; i < SEG; i++) {
+      const th = Math.PI * (1.08 + (i / (SEG - 1)) * 0.84); // arc behind the table (z < TZ)
+      const cx = TX + Math.cos(th) * R, cz = TZ + Math.sin(th) * R * 0.75;
+      const seg = new THREE.Group(); seg.position.set(cx, 0, cz); seg.rotation.y = -th - Math.PI / 2; root.add(seg);
+      at(seg, box(0.82, 0.42, 0.7, sofaM, 0.1), 0, 0.21, 0);
+      at(seg, box(0.84, 0.75, 0.22, sofaB, 0.1), 0, 0.62, -0.32);
+      at(seg, box(0.74, 0.12, 0.58, mat(0xb08399, { roughness: 0.9 }), 0.06), 0, 0.47, 0.04);
+      if (i === 1 || i === 4) at(seg, box(0.4, 0.34, 0.14, [P.powder, P.butter][i === 1 ? 0 : 1], 0.07), 0.1, 0.72, -0.15).rotation.x = -0.2;
+    }
+    // blanket draped over one end
+    const blanket = at(root, box(0.9, 0.06, 0.7, mat(0x8fa3c6, { roughness: 1 }), 0.03), TX + Math.cos(Math.PI * 1.15) * R, 0.55, TZ + Math.sin(Math.PI * 1.15) * R * 0.75); blanket.rotation.set(0.15, 0.6, 0.12);
+    // rug
+    const rug = shadow(new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), mat(0x6f5a72, { roughness: 1 })), false, true); rug.rotation.x = -Math.PI / 2; rug.scale.set(1.3, 1, 1); at(root, rug, TX, 0.012, TZ + 0.2);
+    const rugIn = shadow(new THREE.Mesh(new THREE.RingGeometry(1.3, 1.42, 48), mat(P.rose, { roughness: 1 })), false, true); rugIn.rotation.x = -Math.PI / 2; rugIn.scale.set(1.3, 1, 1); at(root, rugIn, TX, 0.014, TZ + 0.2);
     // holo-game table (original game: 4 holographic creatures)
     holoTable = new THREE.Group(); holoTable.position.set(TX, 0, TZ); root.add(holoTable);
     at(holoTable, cyl(0.25, 0.4, 0.62, P.darkMetal, 20), 0, 0.31, 0);
@@ -311,7 +323,7 @@ export function buildShip({ root, register }) {
     const dome = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.31, 32, 16, 0, Math.PI * 1.4, 0, Math.PI / 2), mat(0xb8c0d0, { metalness: 0.75, roughness: 0.3, side: THREE.DoubleSide }))); at(r2, dome, 0, 0.91, 0); dome.rotation.y = -0.6;
     at(r2, sph(0.05, P.ink), 0.12, 1.1, 0.24);
     const leg = () => { const g = new THREE.Group(); at(g, box(0.1, 0.8, 0.16, P.cream, 0.03), 0, 0.4, 0); at(g, box(0.18, 0.12, 0.3, P.slate, 0.03), 0, 0.06, 0.03); at(g, box(0.06, 0.4, 0.08, P.blue, 0.02), 0.051, 0.45, 0); return g; };
-    at(r2, leg(), -0.38, 0.06, 0); at(r2, leg(), 0.75, 0, 0.25).rotation.z = -0.35;
+    at(r2, leg(), -0.38, 0.06, 0); const ll = at(r2, leg(), 0.85, 0.09, 0.35); ll.rotation.set(0, 0.4, -Math.PI / 2);
     const r2sign = at(r2, plane(0.42, 0.26, signTex(["R2", "build in progress"], hex(P.blush), hex(P.navy))), 0, 0.2, 0.62); r2sign.material.side = THREE.DoubleSide; r2sign.rotation.x = -0.5;
     register(r2, "r2", "R2 build — in progress", { pos: [X - 1.8, 1.6, 4.4], target: [X - 2.5, 0.7, 1.2] });
 
@@ -382,7 +394,7 @@ export function buildShip({ root, register }) {
     });
     register(jars, "deco-jars", "Specimen jars (labels pending)", null);
     // datapad on the wall with the bio note
-    const note = at(root, new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.9), glow(0xffffff, { map: canvasTex(400, 240, (g, w, h) => { g.fillStyle = "#1e2540"; g.fillRect(0, 0, w, h); g.fillStyle = "#e3a9bd"; g.font = `bold 26px ${MONO}`; g.fillText("BIO-ROBOTICS", 22, 46); g.fillStyle = "#c9d6ee"; g.font = `18px ${MONO}`; ["status ..... next", "bridge ..... nanotech", "specimen #1 friendly", "projects ... soon"].forEach((l, i) => g.fillText(l, 22, 96 + i * 32)); }) })), X - 2.3, 3.0, BACK + 0.05);
+    const note = at(root, new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.9), glow(0xffffff, { map: canvasTex(400, 240, (g, w, h) => { g.fillStyle = "#1e2540"; g.fillRect(0, 0, w, h); g.fillStyle = "#e3a9bd"; g.font = `bold 26px ${MONO}`; g.fillText("BIO-ROBOTICS", 22, 46); g.fillStyle = "#c9d6ee"; g.font = `18px ${MONO}`; ["status ..... next", "bridge ..... nanotech", "specimen #1 friendly", "projects ... soon"].forEach((l, i) => g.fillText(l, 22, 96 + i * 32)); }) })), X - 2.7, 3.0, BACK + 0.05);
     void note;
     let hopT = 0;
     updaters.push((t, dt, s) => {
@@ -395,6 +407,111 @@ export function buildShip({ root, register }) {
       critter.rotation.y = -Math.PI / 2 + 0.4 + Math.sin(t * 0.3 + 1.2) * 0.8;
       const blink = Math.sin(t * 1.7) > 0.97 ? 0.15 : 1; eyes.forEach(e => (e.scale.y = blink));
     });
+  }
+
+  // ════════════════ DRESSING: lights, signage, clutter in every room ════════════════
+  {
+    const warm = 0xffd2a8;
+    const bulbMats = [];
+    ROOMS.forEach((r, ri) => {
+      const X = r.x;
+      // string lights sagging along the front ceiling edge
+      const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push([X - 4.6 + t * 9.2, 4.12 - Math.sin(t * Math.PI * 2) ** 2 * 0.22, 2.55]); }
+      root.add(wire(pts, 0x23283a, 0.008));
+      for (let i = 0; i <= 18; i++) { const t = i / 18; const m = glow(i % 3 === 0 ? 0xf3c9d6 : warm); bulbMats.push(m); at(root, new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), m), X - 4.6 + t * 9.2, 4.08 - Math.sin(t * Math.PI * 2) ** 2 * 0.22, 2.55); }
+      // wall sconces near the bulkheads
+      for (const dx of [-4.35, 4.35]) { at(root, box(0.26, 0.34, 0.12, C.rib, 0.04), X + dx, 3.0, BACK + 0.08); at(root, box(0.18, 0.08, 0.04, glow(warm), 0.02), X + dx, 2.92, BACK + 0.15); }
+      // room sign
+      const sign = canvasTex(256, 48, (g, w, h) => { g.fillStyle = "#1c2132"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(255,201,160,.6)"; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = "#ffd2a8"; g.font = `600 22px ${MONO}`; g.fillText(`0${ri + 1} · ${r.title.toUpperCase()}`, 14, 31); g.fillStyle = "#e3a9bd"; g.fillRect(w - 26, 18, 10, 10); });
+      if (ri === 0) at(root, new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.24), glow(0xffffff, { map: sign })), X, 0.6, BACK + 1.115);
+      else at(root, new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.24), glow(0xffffff, { map: sign })), X, 3.3, BACK + 0.06);
+      // blinking LED panel
+      const panelY = [0, 1.45, 1.45, 1.9][ri];
+      const panel = new THREE.Group(); panel.position.set(X + 4.35, panelY, BACK + 0.07); if (ri > 0) root.add(panel);
+      at(panel, box(0.5, 0.36, 0.05, 0x23283a, 0.02));
+      for (let i = 0; i < 8; i++) { const c = [0x9fd0f0, P.rose, P.butter, 0x9fe0c8][i % 4]; const l = at(panel, box(0.05, 0.05, 0.02, glow(c), 0.01), -0.17 + (i % 4) * 0.11, 0.06 - Math.floor(i / 4) * 0.12, 0.03); updaters.push((t) => { l.visible = Math.sin(t * (1.3 + i * 0.37) + i * 2) > -0.3; }); }
+      // vent with a spinning fan high on the wall
+      const vent = new THREE.Group(); vent.position.set(X - 4.35, 1.95, BACK + 0.06); root.add(vent);
+      at(vent, cyl(0.28, 0.28, 0.06, C.rib, 24), 0, 0, 0).rotation.x = Math.PI / 2;
+      const fan = at(vent, new THREE.Group(), 0, 0, 0.04);
+      for (let i = 0; i < 5; i++) { const bl = at(fan, box(0.2, 0.06, 0.01, 0x707a96, 0.01), 0, 0, 0); bl.rotation.z = i / 5 * Math.PI * 2; bl.position.set(Math.cos(i / 5 * Math.PI * 2) * 0.1, Math.sin(i / 5 * Math.PI * 2) * 0.1, 0); }
+      at(vent, new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.02, 6, 24), mat(0x707a96)), 0, 0, 0.06);
+      updaters.push((t, dt) => { fan.rotation.z += dt * 2.2; });
+      // cable bundle along the back wall base
+      for (const [dz, dy, c] of [[0, 0.05, 0x23283a], [0.08, 0.07, 0x8a6a80], [0.15, 0.05, 0x3d5687]]) root.add(wire([[X - 4.8, dy, BACK + 0.2 + dz], [X - 1.5, dy + 0.02, BACK + 0.25 + dz], [X + 1.5, dy, BACK + 0.2 + dz], [X + 4.8, dy + 0.01, BACK + 0.24 + dz]], c, 0.025));
+    });
+    // hazard stripes across each doorway threshold
+    const hz = stripeTex(hex(P.butter), "#23283a"); hz.repeat.set(4, 1);
+    for (const x of [-5, 5, 15]) { const st = at(root, new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.35), new THREE.MeshStandardMaterial({ map: hz, roughness: 0.8 })), x, 0.006, -0.3); st.rotation.set(-Math.PI / 2, 0, Math.PI / 2); }
+    updaters.push((t) => { bulbMats.forEach((m, i) => { const k = 0.8 + 0.2 * Math.sin(t * 1.4 + i * 1.9); m.color.setRGB(k, k * 0.82, k * 0.66); }); });
+
+    // crates
+    const crate = (x, z, s, c, ry = 0) => { const g = new THREE.Group(); g.position.set(x, s / 2, z); g.rotation.y = ry; root.add(g); at(g, box(s, s, s, c, 0.03)); for (const dy of [-s * 0.3, s * 0.3]) at(g, box(s + 0.02, 0.05, s + 0.02, 0x23283a, 0.01), 0, dy, 0); at(g, box(s * 0.4, s * 0.18, 0.01, mat(P.butter), 0.005), 0, 0, s / 2 + 0.006); return g; };
+    crate(-13.9, -2.2, 0.7, 0x5a6480, 0.1); crate(-13.85, -2.2, 0.5, 0x6f5a72, 0.3).position.y = 0.95;
+    crate(24.0, 1.6, 0.6, 0x5a6480, 0.3);
+
+    // ── cockpit extras: overhead switches, nav hologram, radar screen, mug, headset
+    {
+      const X = -10;
+      const ovh = at(root, box(3.2, 0.5, 0.06, 0x23283a, 0.03), X, 3.95, BACK + 0.45); ovh.rotation.x = Math.PI / 4;
+      for (let i = 0; i < 24; i++) { const c = [P.rose, 0x9fd0f0, P.butter][i % 3]; const b = at(root, box(0.06, 0.06, 0.03, glow(c), 0.01), X - 1.4 + (i % 12) * 0.25, 3.92 + Math.floor(i / 12) * 0.12, BACK + 0.47 + Math.floor(i / 12) * 0.1); b.rotation.x = Math.PI / 4; updaters.push((t) => { b.visible = Math.sin(t * 0.8 + i * 1.7) > -0.6; }); }
+      const holo = new THREE.Group(); holo.position.set(X, 1.55, BACK + 1.05); root.add(holo);
+      const hm = new THREE.MeshBasicMaterial({ color: 0x9fd0f0, wireframe: true, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+      at(holo, new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), hm));
+      const hring = at(holo, new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.006, 6, 48), new THREE.MeshBasicMaterial({ color: 0xe3a9bd, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending })), 0, 0, 0); hring.rotation.x = 1.2;
+      at(holo, new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.32, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fd0f0, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })), 0, -0.2, 0).rotation.x = Math.PI;
+      updaters.push((t, dt) => { holo.rotation.y += dt * 0.6; hring.rotation.z += dt * 1.2; });
+      const radar = canvasTex(256, 256, () => {});
+      const rScr = at(root, new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), glow(0xffffff, { map: radar })), X - 2.2, 1.18, BACK + 1.0); rScr.rotation.x = -0.35 - Math.PI / 2 + Math.PI / 2; rScr.rotation.x = -0.9;
+      updaters.push((t) => { if (Math.floor(t * 20) % 2) return; const { ctx: g } = radar.userData; g.fillStyle = "#0f1a1e"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(159,224,200,.4)"; g.lineWidth = 2; for (const r of [40, 80, 120]) { g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); } const a = t * 2; g.strokeStyle = "#9fe0c8"; g.lineWidth = 3; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(a) * 120, 128 + Math.sin(a) * 120); g.stroke(); g.fillStyle = "#e3a9bd"; g.beginPath(); g.arc(170, 90, 5, 0, 7); g.fill(); g.beginPath(); g.arc(80, 170, 4, 0, 7); g.fill(); radar.needsUpdate = true; });
+      at(root, cyl(0.06, 0.05, 0.12, P.rose, 12), X + 1.0, 1.1, BACK + 0.9);
+      at(root, new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 6, 20, Math.PI), mat(P.ink)), X - 1.3, 2.05, 0.6).rotation.y = Math.PI / 2;
+    }
+    // ── lounge extras: book shelf, floor lamp, mugs, framed photo
+    {
+      const X = 0;
+      const shelf = new THREE.Group(); shelf.position.set(X - 1.2, 1.6, BACK + 0.2); root.add(shelf);
+      for (const y of [0, 0.55]) at(shelf, box(1.2, 0.05, 0.3, 0x707a96, 0.01, steel), 0, y, 0);
+      [[0.06, P.rose], [0.05, P.powder], [0.07, P.butter], [0.05, P.slate], [0.06, P.mauve], [0.05, P.blue]].forEach(([w, c], i) => { const b = at(shelf, box(w, 0.36 + (i % 3) * 0.05, 0.22, c, 0.01), -0.5 + i * 0.09, 0.22, 0); if (i === 5) b.rotation.z = 0.25; });
+      at(shelf, cyl(0.09, 0.07, 0.14, P.rose, 12), 0.35, 0.1, 0); for (let i = 0; i < 5; i++) at(shelf, sph(0.06, P.sage), 0.35 + (Math.random() - 0.5) * 0.1, 0.22 + Math.random() * 0.08, (Math.random() - 0.5) * 0.1);
+      at(shelf, box(0.3, 0.24, 0.03, P.ink, 0.01), 0.3, 0.7, 0.05); at(shelf, plane(0.25, 0.19, canvasTex(128, 96, (g) => { g.fillStyle = "#cdb98f"; g.fillRect(0, 0, 128, 96); g.fillStyle = "#23273a"; g.fillRect(36, 44, 56, 22); g.fillStyle = "#e6d6a8"; g.font = "bold 14px sans-serif"; g.fillText("4TH!", 46, 30); })), 0.3, 0.7, 0.07);
+      const lamp = new THREE.Group(); lamp.position.set(X - 3.3, 0, -1.6); root.add(lamp);
+      at(lamp, cyl(0.18, 0.2, 0.04, P.ink, 20), 0, 0.02, 0); at(lamp, cyl(0.02, 0.02, 1.6, P.metal, 8, steel), 0, 0.82, 0);
+      at(lamp, cyl(0.16, 0.26, 0.3, mat(0xe9c9d4, { emissive: 0xffd2a8, emissiveIntensity: 0.6, side: THREE.DoubleSide }), 20), 0, 1.7, 0);
+      const ll = new THREE.PointLight(0xffd2a8, 3, 3.5, 2); ll.position.set(X - 3.3, 1.6, -1.4); root.add(ll);
+      for (const [dx, dz, c] of [[0.5, 0.35, P.powder], [-0.4, 0.5, P.butter]]) { at(root, cyl(0.06, 0.05, 0.1, c, 12), X + 0.7 + dx, 0.77, -1.0 + dz); }
+    }
+    // ── workbench extras: parts drawers, toolbox, spool, goggles, multimeter
+    {
+      const X = 10, BY = 1.1, BZ = -2.2;
+      const drw = new THREE.Group(); drw.position.set(X + 3.4, 2.4, BACK + 0.12); root.add(drw);
+      at(drw, box(1.2, 0.9, 0.22, 0x4b5b7d, 0.02));
+      for (let i = 0; i < 15; i++) { const c = [P.rose, P.powder, P.butter, P.sage, P.blush][i % 5]; at(drw, box(0.2, 0.13, 0.04, c, 0.01), -0.45 + (i % 5) * 0.225, 0.3 - Math.floor(i / 5) * 0.26, 0.12); }
+      const tb = new THREE.Group(); tb.position.set(X - 0.4, 0, -0.9); tb.rotation.y = 0.3; root.add(tb);
+      at(tb, box(0.8, 0.36, 0.38, P.rose, 0.04), 0, 0.18, 0); at(tb, box(0.8, 0.06, 0.38, 0xb8727f, 0.03), 0, 0.39, 0); at(tb, box(0.4, 0.04, 0.05, P.metal, 0.02, steel), 0, 0.45, 0);
+      const spool = at(root, cyl(0.22, 0.22, 0.16, P.slate, 24), X + 0.6, 0.22, -0.8); spool.rotation.x = Math.PI / 2; at(root, cyl(0.15, 0.15, 0.17, 0x8a6a80, 24), X + 0.6, 0.22, -0.8).rotation.x = Math.PI / 2;
+      for (const dx of [-0.06, 0.06]) at(root, new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.015, 6, 16), mat(0x2b3550, { metalness: 0.5 })), X - 1.6 + dx, BY + 0.04, BZ + 0.4).rotation.x = Math.PI / 2;
+      at(root, box(0.16, 0.26, 0.06, P.butter, 0.03), X + 0.3, BY + 0.03, BZ + 0.45).rotation.x = -Math.PI / 2 + 0.05;
+      for (let i = 0; i < 3; i++) { const sd = at(root, cyl(0.012, 0.012, 0.3, P.metal, 6, steel), X - 2.0 + i * 0.12, BY + 0.02, BZ + 0.5); sd.rotation.z = Math.PI / 2; sd.rotation.y = 0.3 * i; at(root, cyl(0.02, 0.02, 0.1, [P.rose, P.blue, P.butter][i], 8), X - 1.85 + i * 0.12, BY + 0.02, BZ + 0.5 + 0.045 * i).rotation.z = Math.PI / 2; }
+      // droid-head box of parts on the floor
+      at(root, box(0.7, 0.35, 0.5, 0x8a6a80, 0.03), X - 4.2, 0.18, -0.6); for (let i = 0; i < 5; i++) at(root, sph(0.07 + Math.random() * 0.05, [P.metal, P.rose, P.powder][i % 3]), X - 4.4 + Math.random() * 0.4, 0.4, -0.7 + Math.random() * 0.2);
+    }
+    // ── terrarium extras: floor plants, hanging vines, mushrooms, stool, watering can, misting pipe
+    {
+      const X = 20;
+      for (const [dx, dz, s] of [[-3.6, 0.2, 0.9], [3.7, 0.6, 0.75], [-2.7, 0.9, 0.65]]) {
+        const pot = new THREE.Group(); pot.position.set(X + dx, 0, dz); pot.scale.setScalar(s); root.add(pot);
+        at(pot, cyl(0.25, 0.2, 0.4, [P.rose, P.slate, P.mauve][Math.floor(Math.random() * 3)], 16), 0, 0.2, 0);
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; pot.add(wire([[0, 0.38, 0], [Math.cos(a) * 0.15, 0.7, Math.sin(a) * 0.15], [Math.cos(a) * 0.35, 0.95 + Math.random() * 0.3, Math.sin(a) * 0.35]], P.sage, 0.025)); }
+        const bud = at(pot, sph(0.06, glow(0xe3a9bd)), 0, 1.15, 0); updaters.push((t) => bud.scale.setScalar(1 + Math.sin(t * 2 + dx) * 0.15));
+      }
+      for (let i = 0; i < 7; i++) { const px = X - 3 + i * 1.0; if (Math.abs(px - X) < 1.8) continue; const len = 0.35 + Math.random() * 0.45; root.add(wire([[px, 4.38, 0.2], [px + 0.1, 4.38 - len * 0.5, 0.25], [px - 0.05, 4.38 - len, 0.2]], 0x7f9a8c, 0.018)); at(root, sph(0.035, glow(i % 2 ? 0x9fd0f0 : 0xe3a9bd)), px - 0.05, 4.36 - len, 0.2); }
+      for (let i = 0; i < 4; i++) { const m = new THREE.Group(); m.position.set(X + 0.45 + i * 0.12, 0.95, -1.35 + (i % 2) * 0.15); root.add(m); at(m, cyl(0.012, 0.015, 0.1, 0xeeeeee, 6), 0, 0.05, 0); at(m, new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), glow(0x9fd0f0)), 0, 0.1, 0); }
+      const stool = new THREE.Group(); stool.position.set(X + 1.8, 0, 0.9); root.add(stool);
+      at(stool, cyl(0.25, 0.25, 0.06, 0x6f5a72, 20), 0, 0.62, 0); for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; const l = at(stool, cyl(0.02, 0.02, 0.62, P.metal, 6, steel), Math.cos(a) * 0.17, 0.31, Math.sin(a) * 0.17); l.rotation.set(Math.sin(a) * 0.15, 0, -Math.cos(a) * 0.15); }
+      const can = new THREE.Group(); can.position.set(X + 2.5, 0, 0.4); root.add(can); at(can, cyl(0.13, 0.15, 0.28, P.powder, 16), 0, 0.14, 0); const sp = at(can, cyl(0.02, 0.025, 0.3, P.powder, 8), 0.18, 0.25, 0); sp.rotation.z = -0.9;
+      root.add(wire([[X - 2.4, 3.3, -1.7], [X - 0.6, 2.75, -1.7], [X + 1.2, 3.3, -1.7]], P.metal, 0.02));
+    }
   }
 
   // ── room camera poses ──
