@@ -120,10 +120,10 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     return p;
   }
 
-  let transitioning = false, focused = null, enabled = false;
+  let transitioning = false, focused = null, enabled = false, pendingStop = null;
   async function goTo(i) {
     i = Math.max(0, Math.min(STOPS.length - 1, i));
-    if (transitioning) return;
+    if (transitioning) { pendingStop = i; return; } // remember clicks made mid-transition
     if (i === stop) { if (focused) { focused = null; await fly(fitHome(), STOPS[stop].home.target); } return; }
     transitioning = true; focused = null; setHover(null);
     const to = STOPS[i];
@@ -155,6 +155,7 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     }
     transitioning = false;
     onLevel && onLevel(to, "done");
+    if (pendingStop !== null && pendingStop !== stop) { const n = pendingStop; pendingStop = null; goTo(n); } else pendingStop = null;
   }
 
   const allInteractables = () => (inShip() ? ship.interactables : space.interactables);
@@ -165,7 +166,8 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     const g = ship.interactables.find(o => o.userData.interactive.id === id && o.userData.interactive.focus);
     if (!g) return false;
     focused = g; const f = g.userData.interactive.focus;
-    await glide(new THREE.Vector3(...f.pos), new THREE.Vector3(...f.target), 4.5);
+    // don't make people wait for the camera to fully settle: open the panel while it glides in
+    await Promise.race([glide(new THREE.Vector3(...f.pos), new THREE.Vector3(...f.target), 4.5), new Promise(r => setTimeout(r, 700))]);
     return true;
   }
   function reset() { focused = null; return inShip() ? glide(fitHome(), STOPS[stop].home.target, 3.8) : fly(fitHome(), STOPS[stop].home.target); }

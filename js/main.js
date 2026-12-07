@@ -449,7 +449,6 @@ async function boot3D() {
     const { createWorld } = await import("./scene.js");
     workshop = createWorld($("#scene"), { onSelect: select, onHover, onLevel, onLabels, onReady: () => { ready = true; } });
     buildScalebar(workshop.levels);
-    window.__ship = workshop;
     if (!lines) setTimeout(() => workshop.startIntro(), 300);
     if (document.body.classList.contains("std-mode")) workshop.pause();
   } catch (err) {
