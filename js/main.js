@@ -16,7 +16,7 @@ function projectCards() {
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.desc)}</p>
       <div class="tags">${tagsHTML(p.tags)}</div>
-      <span class="card-cta">${p.status === "in-progress" ? "Peek at progress →" : "Open mission log →"}</span>
+      <span class="card-cta">${p.status === "in-progress" ? "See progress" : "Open project"}</span>
     </button>`).join("")}</div>`;
 }
 function skillsHTML() {
@@ -41,44 +41,44 @@ function experienceHTML() {
       </div>
       <span class="tag${x.link ? " accent" : ""}">${esc(x.tag)}</span>
       <ul>${x.points.map(pt => `<li>${esc(pt)}</li>`).join("")}</ul>
-      ${x.link ? `<button class="tl-link" data-go="${x.link}">See Batmobile →</button>` : ""}
+      ${x.link ? `<button class="tl-link" data-go="${x.link}">See Batmobile</button>` : ""}
     </li>`).join("")}</ol>
   <div class="edu-grid">
-    <div class="edu-card"><div class="label">// education</div><b>${esc(EDUCATION.school)}</b><span>${esc(EDUCATION.degree)}</span><small>${esc(EDUCATION.dates)}</small></div>
-    <div class="edu-card"><div class="label">// honors</div><ul>${HONORS.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>
+    <div class="edu-card"><div class="label">Education</div><b>${esc(EDUCATION.school)}</b><span>${esc(EDUCATION.degree)}</span><small>${esc(EDUCATION.dates)}</small></div>
+    <div class="edu-card"><div class="label">Honors</div><ul>${HONORS.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>
   </div>`;
 }
 const PANELS = {
   about: () => `
-    <div class="label">// unit specs</div>
+    
     <h2>Hi, I'm Sughosh.</h2>
     <p class="lead">${esc(PROFILE.tagline)}</p>
     ${PROFILE.about.map(p => `<p>${esc(p)}</p>`).join("")}
     <dl class="specs">
       <div><dt>Base</dt><dd>University of Waterloo</dd></div>
       <div><dt>Program</dt><dd>Nanotechnology Engineering</dd></div>
-      <div><dt>Focus</dt><dd>Robotics · Embedded → Bio</dd></div>
+      <div><dt>Focus</dt><dd>Robots and embedded systems, heading toward bio</dd></div>
       <div><dt>Design team</dt><dd>WATBOT · Batmobile</dd></div>
     </dl>
     <div class="row-btns"><button class="btn" data-go="combat">Combat robotics</button><button class="btn ghost" data-go="projects">Projects</button><a class="btn ghost" href="${PROFILE.resume}" target="_blank" rel="noopener">Resume ↗</a></div>`,
-  bio: () => `<div class="label">// terrarium · next</div><h2>Next: bio-robotics</h2>
+  bio: () => `<h2>Next: bio-robotics</h2>
     <p class="lead">This tank is mostly empty on purpose.</p>
     <p>Long-term, I want to work where robotics meets biology: bio-related engineering, built on the hardware, embedded and mechanical skills I'm developing now.</p>
     <p>Nanotechnology Engineering at Waterloo is my bridge between the two. It's the scale where machines and living systems start to overlap.</p>
     <div class="next-box"><div class="next-stripe"></div><p><b>Coming soon.</b> My first bio-related projects will live right here, in the terrarium.</p></div>
     <div class="row-btns"><button class="btn" data-go="about">About me</button><button class="btn ghost" data-go="projects">Current projects</button></div>`,
-  education: () => `<div class="label">// nav charts</div><h2>Education & honors</h2>
+  education: () => `<h2>Education & honors</h2>
     <div class="edu-grid">
-      <div class="edu-card"><div class="label">// education</div><b>${esc(EDUCATION.school)}</b><span>${esc(EDUCATION.degree)}</span><small>${esc(EDUCATION.dates)}</small></div>
-      <div class="edu-card"><div class="label">// honors</div><ul>${HONORS.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>
+      <div class="edu-card"><div class="label">Education</div><b>${esc(EDUCATION.school)}</b><span>${esc(EDUCATION.degree)}</span><small>${esc(EDUCATION.dates)}</small></div>
+      <div class="edu-card"><div class="label">Honors</div><ul>${HONORS.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>
     </div>
     <div class="row-btns"><a class="btn" href="${PROFILE.resume}" target="_blank" rel="noopener">Open resume ↗</a><button class="btn ghost" data-go="experience">Experience</button></div>`,
-  experience: () => `<div class="label">// logbook</div><h2>Experience</h2>${experienceHTML()}`,
-  projects: () => `<div class="label">// mission logs</div><h2>Projects</h2>${projectCards()}`,
-  skills: () => `<div class="label">// installed modules</div><h2>Skills</h2>${skillsHTML()}`,
-  contact: () => `<div class="label">// comm channel open</div><h2>Get in touch</h2>
+  experience: () => `<h2>Experience</h2>${experienceHTML()}`,
+  projects: () => `<h2>Projects</h2>${projectCards()}`,
+  skills: () => `<h2>Skills</h2>${skillsHTML()}`,
+  contact: () => `<h2>Get in touch</h2>
     <p>Reach out about projects, opportunities, or anything robotics.</p>${contactHTML()}`,
-  resume: () => `<div class="label">// documents</div><h2>Resume</h2>
+  resume: () => `<h2>Resume</h2>
     <p>The full rundown of my experience, projects and skills.</p>
     <div class="row-btns"><a class="btn" href="${PROFILE.resume}" target="_blank" rel="noopener">Open resume ↗</a><a class="btn ghost" href="${PROFILE.resume}" download>Download PDF</a></div>`
 };
@@ -91,7 +91,7 @@ function combatHTML(compact = false) {
   return `
   <header class="cb-hero">
     <div class="cb-hero-text">
-      <div class="label">// combat robotics · ${esc(c.team)}</div>
+      <div class="label">${esc(c.team)}</div>
       <h2 class="cb-name">${esc(c.robot.toUpperCase())}</h2>
       <p class="cb-role">${esc(c.role)} · ${esc(c.dates)}</p>
       <div class="cb-badge"><span>🏆</span><b>4th Place · Semifinalist</b><small>WATBOTS Combat Robotics Tournament 2026</small></div>
@@ -102,20 +102,20 @@ function combatHTML(compact = false) {
   <div class="cb-stats">${c.stats.map(s => `<div><dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd></div>`).join("")}</div>
 
   <section class="cb-block">
-    <div class="label">// fight footage</div>
+    <div class="label">Fight footage</div>
     <h3>${esc(c.video.title)}</h3>
     <div class="media cb-video"><video controls playsinline preload="none" poster="${esc(c.video.poster)}" src="${esc(c.video.src)}"></video></div>
     <p class="caption">${esc(c.video.caption)}</p>
   </section>
 
   <section class="cb-block">
-    <div class="label">// by the numbers</div>
+    <h3>By the numbers</h3>
     <div class="cb-numbers">${c.numbers.map(n => `<div class="cb-num"><b data-count="${esc(n.n)}">${esc(n.n)}</b><i>${esc(n.unit)}</i><span>${esc(n.label)}</span></div>`).join("")}</div>
   </section>
 
   <section class="cb-block cb-split">
     <div>
-      <div class="label">// what I did</div>
+      
       <h3>My contributions</h3>
       <ul class="cb-list">${c.contributions.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     </div>
@@ -125,7 +125,7 @@ function combatHTML(compact = false) {
         ${weaponSVG()}
       </div>
       <div class="rig-ui">
-        <span class="label">// weapon test rig</span>
+        <span class="label">Weapon test rig</span>
         <div class="rig-meter"><span id="rigBar"></span></div>
         <button class="btn" id="rigSpin">Spin up ⟳</button>
         <small>or drag the weapon to flick it</small>
@@ -134,8 +134,7 @@ function combatHTML(compact = false) {
   </section>
 
   <section class="cb-block">
-    <div class="label">// CAD · SOLIDWORKS</div>
-    <h3>Design files</h3>
+    <h3>Design files, modelled in SOLIDWORKS</h3>
     <div class="cb-gallery">${c.gallery.map(g => `
       <button class="cb-shot" data-lightbox="${esc(g.src)}" data-caption="${esc(g.title)} — ${esc(g.caption)}">
         <img src="${esc(g.src)}" alt="${esc(g.title)}" loading="lazy">
@@ -263,19 +262,18 @@ document.addEventListener("click", e => {
 // ─────────────────────────────────────────────────────────────
 $("#stdContent").innerHTML = `
   <section class="std-hero">
-    <div class="label">// robotics · embedded · nano → bio</div>
-    <h1>${esc(PROFILE.tagline)}</h1>
+        <h1>${esc(PROFILE.tagline)}</h1>
     <p>${esc(PROFILE.role)}</p>
     <div class="row-btns"><a class="btn" href="#s-combat">Combat robotics</a><a class="btn ghost" href="#s-projects">Projects</a><a class="btn ghost" href="${PROFILE.github}" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="${PROFILE.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a></div>
   </section>
-  <section id="s-about"><div class="label">// about</div><h2>About</h2>${PROFILE.about.map(p => `<p>${esc(p)}</p>`).join("")}</section>
+  <section id="s-about"><h2>About</h2>${PROFILE.about.map(p => `<p>${esc(p)}</p>`).join("")}</section>
   <section id="s-combat" class="std-combat">${combatHTML(true)}</section>
-  <section id="s-experience"><div class="label">// experience</div><h2>Experience</h2>${experienceHTML()}</section>
-  <section id="s-projects"><div class="label">// projects</div><h2>Projects</h2>${projectCards()}</section>
-  <section id="s-bio"><div class="label">// next</div><h2>Next: bio-robotics</h2><p>Long-term, I want to work where robotics meets biology: bio-related engineering, built on the hardware, embedded and mechanical skills I'm developing now. Nanotechnology Engineering at Waterloo is my bridge between the two. My first bio-related projects will live here.</p></section>
-  <section id="s-skills"><div class="label">// skills</div><h2>Skills</h2>${skillsHTML()}</section>
-  <section id="s-contact"><div class="label">// contact</div><h2>Get in touch</h2>${contactHTML()}</section>
-  <footer class="std-foot">Sughosh Desai · ${new Date().getFullYear()}</footer>`;
+  <section id="s-experience"><h2>Experience</h2>${experienceHTML()}</section>
+  <section id="s-projects"><h2>Projects</h2>${projectCards()}</section>
+  <section id="s-bio"><h2>Next: bio-robotics</h2><p>Long-term, I want to work where robotics meets biology: bio-related engineering, built on the hardware, embedded and mechanical skills I'm developing now. Nanotechnology Engineering at Waterloo is my bridge between the two. My first bio-related projects will live here.</p></section>
+  <section id="s-skills"><h2>Skills</h2>${skillsHTML()}</section>
+  <section id="s-contact"><h2>Get in touch</h2>${contactHTML()}</section>
+  <footer class="std-foot">Sughosh Desai, ${new Date().getFullYear()}. 3D models, textures and lighting from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0).</footer>`;
 
 const std = $("#standard");
 new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { countUp($("#s-combat")); ob.disconnect(); } }, { root: std, threshold: 0.3 }).observe($("#s-combat .cb-numbers"));
@@ -361,9 +359,9 @@ async function select(id) {
 //  Scale bar + zoom overlay
 // ─────────────────────────────────────────────────────────────
 const LABELS = {
-  about: ["About me", "Say hi to SD-01"], contact: ["Contact", "Open comms"], experience: ["Experience", "Read the flight log"], resume: ["Resume", "Grab the PDF"],
-  skills: ["Skills", "Tool wall"], "trash-robot": ["Trash robot", "Open project"], tinyml: ["TinyML", "Open project"], r2: ["R2 build", "In progress"],
-  combat: ["Combat robotics", "Batmobile · 4th place"], bio: ["Bio-robotics", "Where I'm headed"]
+  about: ["About me", "Say hi to SD-01"], contact: ["Contact", "Open comms"], experience: ["Experience", "Read the flight log"], resume: ["Resume", "Open the PDF"],
+  skills: ["Skills", "See the tool wall"], "trash-robot": ["Trash robot", "Open project"], tinyml: ["TinyML", "Open project"], r2: ["R2 build", "In progress"],
+  combat: ["Batmobile", "Combat robot, 4th place"], bio: ["Bio-robotics", "Where I'm headed"]
 };
 const labelEls = new Map();
 function onLabels(list) {
@@ -371,23 +369,22 @@ function onLabels(list) {
   const hidden = document.body.classList.contains("panel-open") || modal.classList.contains("open") || combatEl.classList.contains("open");
   for (const l of hidden ? [] : list) {
     seen.add(l.id); let el = labelEls.get(l.id);
-    if (!el) { const [t, sub] = LABELS[l.id] || [l.id, ""]; el = document.createElement("button"); el.className = "tag3d"; el.innerHTML = `<b>${t}</b><small>${sub} →</small>`; el.onclick = () => select(l.id); layer.appendChild(el); labelEls.set(l.id, el); }
+    if (!el) { const [t, sub] = LABELS[l.id] || [l.id, ""]; el = document.createElement("button"); el.className = "tag3d"; el.innerHTML = `<b>${t}</b><small>${sub}</small>`; el.onclick = () => select(l.id); layer.appendChild(el); labelEls.set(l.id, el); }
     el.style.transform = `translate(${l.x}px, ${l.y}px) translate(-50%, -100%)`; el.classList.add("show"); el.classList.toggle("hot", l.hot);
   }
   labelEls.forEach((el, id) => { if (!seen.has(id)) el.classList.remove("show"); });
 }
-const HINTS = {
-  space: "Click the <b>ship</b> to board",
-  cockpit: "Comms · flight log · resume  ·  <b>← →</b> to walk the ship",
-  lounge: "Click <b>SD-01</b> to say hi  ·  <b>← →</b> to walk the ship",
-  workbench: "Projects on the bench · hover the <b>lightsaber</b>",
-  terrarium: "Click the <b>terrarium</b> · where I'm headed"
-};
-const ROOM_ICONS = { space: "✦", cockpit: "◎", lounge: "☕", workbench: "⚙", terrarium: "❦" };
+const HINTS = { space: "Click the ship to board", cockpit: "", lounge: "", workbench: "Hover the lightsaber", terrarium: "" };
+const DECK_NAMES = { space: "Outside", cockpit: "Cockpit", lounge: "Lounge", workbench: "Workbench", terrarium: "Terrarium" };
 function buildScalebar(levels) {
-  $("#scalebar").innerHTML = levels.map((l, i) => `<button data-level="${i}" aria-label="${l.title}"><span class="sb-ico">${ROOM_ICONS[l.key] || "•"}</span><span class="sb-tip"><b>${l.title}</b><small>${l.sub}</small></span></button>`).join("");
+  $("#scalebar").innerHTML = levels.map((l, i) => `<button data-level="${i}">${DECK_NAMES[l.key] || l.title}</button>`).join("") + `<span class="deck-ind" aria-hidden="true"></span>`;
   $("#scalebar").onclick = e => { const b = e.target.closest("[data-level]"); if (!b || !workshop) return; closePanelQuiet(); workshop.setEnabled(true); workshop.goTo(+b.dataset.level); };
 }
+function moveDeckIndicator() {
+  const act = document.querySelector("#scalebar .active"), ind = document.querySelector(".deck-ind");
+  if (!act || !ind) return; ind.style.width = act.offsetWidth + "px"; ind.style.transform = `translateX(${act.offsetLeft}px)`;
+}
+window.addEventListener("resize", moveDeckIndicator);
 function onLevel(L, phase) {
   const fx = $("#zoomfx");
   if (phase === "out") { fx.style.setProperty("--fx", "#" + L.bg.toString(16).padStart(6, "0")); $("#zoomScale").textContent = L.index === 0 ? "Exterior" : "Boarding"; $("#zoomTitle").textContent = L.index === 0 ? "back to deep space" : "welcome aboard"; fx.classList.add("show"); }
@@ -397,8 +394,8 @@ function onLevel(L, phase) {
   if (["done", "in", "walk", "intro-done"].includes(phase)) {
     document.querySelectorAll("#scalebar [data-level]").forEach(b => b.classList.toggle("active", +b.dataset.level === L.index));
     document.body.dataset.level = L.key;
-    $("#hint").innerHTML = HINTS[L.key] || "";
-    $("#levelTag").innerHTML = L.index === 0 ? `<b>Exterior</b> deep space` : `<b>Deck</b> ${L.title}`;
+    $("#hint").textContent = HINTS[L.key] || "";
+    requestAnimationFrame(moveDeckIndicator);
   }
 }
 
@@ -452,6 +449,7 @@ async function boot3D() {
     const { createWorld } = await import("./scene.js");
     workshop = createWorld($("#scene"), { onSelect: select, onHover, onLevel, onLabels, onReady: () => { ready = true; } });
     buildScalebar(workshop.levels);
+    window.__ship = workshop;
     if (!lines) setTimeout(() => workshop.startIntro(), 300);
     if (document.body.classList.contains("std-mode")) workshop.pause();
   } catch (err) {

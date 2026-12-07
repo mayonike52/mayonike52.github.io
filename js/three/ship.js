@@ -1,6 +1,13 @@
 // INTERIOR — cutaway of the ship: cockpit · lounge · workbench · terrarium
 import { THREE, P, hex, mat, shadow, box, cyl, sph, at, canvasTex, plane, wire, glow, MONO, SANS, signTex, stripeTex, particles, dotTex, buildDroid } from "./lib.js";
 
+const _tl = new THREE.TextureLoader(); const _pbrCache = {};
+function pbr(name, rx, ry, tint = 0xffffff) {
+  const load = (k, srgb) => { const t = _tl.load(`assets/tex/${name}_${k}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const arm = load("arm");
+  return new THREE.MeshStandardMaterial({ color: tint, map: load("diff", true), normalMap: load("nor"), roughnessMap: arm, metalnessMap: arm, aoMap: arm, roughness: 1, metalness: 1, normalScale: new THREE.Vector2(0.8, 0.8) });
+}
+
 const ROOMS = [
   { key: "cockpit", x: -10, title: "Cockpit", sub: "flight log · comms" },
   { key: "lounge", x: 0, title: "Lounge", sub: "crew quarters · about" },
@@ -38,8 +45,8 @@ export function buildShip({ root, register }) {
   grateTex.wrapS = grateTex.wrapT = THREE.RepeatWrapping; grateTex.repeat.set(LEN / 1.2, 6 / 1.2);
 
   // ── shell ──
-  at(root, shadow(new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.2, FRONT - BACK), new THREE.MeshStandardMaterial({ map: grateTex, roughness: 0.6, metalness: 0.4 })), false, true), XC, -0.1, 0);
-  const wall = shadow(new THREE.Mesh(new THREE.PlaneGeometry(LEN, 3.6), new THREE.MeshStandardMaterial({ map: panelTex, roughness: 0.75, metalness: 0.2 })), false, true); at(root, wall, XC, 1.8, BACK);
+  at(root, shadow(new THREE.Mesh(new THREE.BoxGeometry(LEN, 0.2, FRONT - BACK), pbr("rusty_metal_grid", LEN / 1.6, 6 / 1.6, 0x6f7891)), false, true), XC, -0.1, 0);
+  const wall = shadow(new THREE.Mesh(new THREE.PlaneGeometry(LEN, 3.6), pbr("blue_metal_plate", LEN / 2.2, 3.6 / 2.2, 0xb9c3dc)), false, true); at(root, wall, XC, 1.8, BACK);
   const cham = shadow(new THREE.Mesh(new THREE.PlaneGeometry(LEN, 1.13), mat(C.wallD, { roughness: 0.7 })), false, true); at(root, cham, XC, 4.0, BACK + 0.4); cham.rotation.x = Math.PI / 4;
   const ceil = shadow(new THREE.Mesh(new THREE.PlaneGeometry(LEN, FRONT - BACK - 0.8), mat(0x2c3244)), false, true); at(root, ceil, XC, H, (FRONT + BACK + 0.8) / 2); ceil.rotation.x = Math.PI / 2;
   for (let x = XMIN + 1.25; x < XMAX; x += 2.5) {
@@ -58,7 +65,7 @@ export function buildShip({ root, register }) {
   // bulkheads with doorways + end caps
   const bulk = (x, door) => {
     const g = new THREE.Group(); g.position.x = x; root.add(g);
-    const T = 0.35, m = mat(C.wallD, { roughness: 0.7 });
+    const T = 0.35, m = pbr("blue_metal_plate", 1.2, 2.2, 0x7d88a6);
     if (!door) { at(g, box(T, H, FRONT - BACK, m, 0.02), 0, H / 2, 0); return; }
     at(g, box(T, H, 1.8, m, 0.02), 0, H / 2, BACK + 0.9);
     at(g, box(T, H, 2.4, m, 0.02), 0, H / 2, FRONT - 1.2);
@@ -70,6 +77,7 @@ export function buildShip({ root, register }) {
   bulk(XMIN, false); bulk(-5, true); bulk(5, true); bulk(15, true); bulk(XMAX, false);
 
   const updaters = [];
+  const anchors = {};
 
   // ════════════════ COCKPIT (x = -10) ════════════════
   {
@@ -142,19 +150,6 @@ export function buildShip({ root, register }) {
     const X = 0;
     // curved sofa around the holo-table
     const TX = X + 0.7, TZ = -1.0;
-    const sofaM = mat(0x9a6f86, { roughness: 0.85 }), sofaB = mat(0x7f5a72, { roughness: 0.85 });
-    const SEG = 7, R = 1.85;
-    for (let i = 0; i < SEG; i++) {
-      const th = Math.PI * (1.08 + (i / (SEG - 1)) * 0.84); // arc behind the table (z < TZ)
-      const cx = TX + Math.cos(th) * R, cz = TZ + Math.sin(th) * R * 0.75;
-      const seg = new THREE.Group(); seg.position.set(cx, 0, cz); seg.rotation.y = -th - Math.PI / 2; root.add(seg);
-      at(seg, box(0.82, 0.42, 0.7, sofaM, 0.1), 0, 0.21, 0);
-      at(seg, box(0.84, 0.75, 0.22, sofaB, 0.1), 0, 0.62, -0.32);
-      at(seg, box(0.74, 0.12, 0.58, mat(0xb08399, { roughness: 0.9 }), 0.06), 0, 0.47, 0.04);
-      if (i === 1 || i === 4) at(seg, box(0.4, 0.34, 0.14, [P.powder, P.butter][i === 1 ? 0 : 1], 0.07), 0.1, 0.72, -0.15).rotation.x = -0.2;
-    }
-    // blanket draped over one end
-    const blanket = at(root, box(0.9, 0.06, 0.7, mat(0x8fa3c6, { roughness: 1 }), 0.03), TX + Math.cos(Math.PI * 1.15) * R, 0.55, TZ + Math.sin(Math.PI * 1.15) * R * 0.75); blanket.rotation.set(0.15, 0.6, 0.12);
     // rug
     const rug = shadow(new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), mat(0x6f5a72, { roughness: 1 })), false, true); rug.rotation.x = -Math.PI / 2; rug.scale.set(1.3, 1, 1); at(root, rug, TX, 0.012, TZ + 0.2);
     const rugIn = shadow(new THREE.Mesh(new THREE.RingGeometry(1.3, 1.42, 48), mat(P.rose, { roughness: 1 })), false, true); rugIn.rotation.x = -Math.PI / 2; rugIn.scale.set(1.3, 1, 1); at(root, rugIn, TX, 0.014, TZ + 0.2);
@@ -242,8 +237,6 @@ export function buildShip({ root, register }) {
     const X = 10, BY = 1.1, BZ = -2.2;
     at(root, box(8.6, 0.1, 1.4, 0x8394b3, 0.03, { metalness: 0.3, roughness: 0.5 }), X, BY - 0.05, BZ);
     for (const dx of [-4.1, 4.1]) at(root, box(0.12, BY - 0.1, 1.2, P.navy, 0.02), X + dx, (BY - 0.1) / 2, BZ);
-    at(root, box(1.4, BY - 0.12, 1.25, 0xc4919f, 0.03), X + 2.8, (BY - 0.12) / 2, BZ);
-    for (let i = 0; i < 3; i++) at(root, box(1.25, 0.24, 0.02, 0xd3a5b2, 0.02), X + 2.8, 0.22 + i * 0.3, BZ + 0.63);
     const lampBar = at(root, box(6, 0.06, 0.12, glow(0xffe2c8), 0.01), X, 3.2, BZ + 0.2);
     const benchLight = new THREE.SpotLight(0xffe2cc, 14, 5, 1.0, 0.6, 1.5); benchLight.position.set(X, 3.15, BZ + 0.4); benchLight.target.position.set(X, BY, BZ); root.add(benchLight, benchLight.target);
 
@@ -277,9 +270,7 @@ export function buildShip({ root, register }) {
 
     // lightsaber build in a vise (centre of the bench)
     saber = new THREE.Group(); saber.position.set(X - 0.6, BY, BZ + 0.15); root.add(saber);
-    at(saber, box(0.5, 0.12, 0.3, P.darkMetal, 0.02, steel), 0, 0.06, 0);
-    for (const dx of [-0.12, 0.12]) at(saber, box(0.08, 0.22, 0.26, P.slate, 0.02, steel), dx, 0.22, 0);
-    const hilt = at(saber, new THREE.Group(), 0, 0.3, 0); hilt.rotation.z = Math.PI / 2;
+    const hilt = at(saber, new THREE.Group(), 0, 0.3, 0); hilt.rotation.z = Math.PI / 2; anchors.saber = saber; anchors.hilt = hilt;
     at(hilt, cyl(0.055, 0.055, 0.55, 0xb8c0d0, 24, { metalness: 0.85, roughness: 0.25 }), 0, 0, 0);
     for (const y of [-0.18, -0.1, 0.04]) at(hilt, cyl(0.06, 0.06, 0.035, P.ink, 24), 0, y, 0);
     at(hilt, cyl(0.065, 0.058, 0.08, 0x6c7386, 24, steel), 0, 0.3, 0);
@@ -296,8 +287,7 @@ export function buildShip({ root, register }) {
 
     // TinyML board + oscilloscope
     tiny = new THREE.Group(); tiny.position.set(X + 1.2, BY, BZ + 0.15); tiny.rotation.y = 0.15; root.add(tiny);
-    at(tiny, box(0.62, 0.03, 0.44, 0x3f6f8f, 0.01), 0, 0.015, 0); at(tiny, box(0.22, 0.05, 0.09, P.ink, 0.005), 0.05, 0.05, 0.02);
-    for (let i = 0; i < 9; i++) at(tiny, box(0.02, 0.06, 0.02, P.ink, 0), -0.22 + i * 0.05, 0.06, -0.19);
+    anchors.tiny = tiny;
     at(tiny, box(0.7, 0.045, 0.3, P.cream, 0.01), 0.05, 0.022, 0.42);
     const leds = []; for (let i = 0; i < 6; i++) { const c = [P.rose, P.butter, 0x9fd0f0][i % 3]; leds.push(at(tiny, sph(0.022, mat(c, { emissive: c, emissiveIntensity: 0.3 })), -0.22 + i * 0.09, 0.07, 0.42)); }
     at(tiny, wire([[-0.18, 0.05, -0.17], [-0.22, 0.17, 0.18], [-0.18, 0.06, 0.4]], 0xd06a7c, 0.009));
@@ -419,10 +409,8 @@ export function buildShip({ root, register }) {
       const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push([X - 4.6 + t * 9.2, 4.12 - Math.sin(t * Math.PI * 2) ** 2 * 0.22, 2.55]); }
       root.add(wire(pts, 0x23283a, 0.008));
       for (let i = 0; i <= 18; i++) { const t = i / 18; const m = glow(i % 3 === 0 ? 0xf3c9d6 : warm); bulbMats.push(m); at(root, new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), m), X - 4.6 + t * 9.2, 4.08 - Math.sin(t * Math.PI * 2) ** 2 * 0.22, 2.55); }
-      // wall sconces near the bulkheads
-      for (const dx of [-4.35, 4.35]) { at(root, box(0.26, 0.34, 0.12, C.rib, 0.04), X + dx, 3.0, BACK + 0.08); at(root, box(0.18, 0.08, 0.04, glow(warm), 0.02), X + dx, 2.92, BACK + 0.15); }
       // room sign
-      const sign = canvasTex(256, 48, (g, w, h) => { g.fillStyle = "#1c2132"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(255,201,160,.6)"; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = "#ffd2a8"; g.font = `600 22px ${MONO}`; g.fillText(`0${ri + 1} · ${r.title.toUpperCase()}`, 14, 31); g.fillStyle = "#e3a9bd"; g.fillRect(w - 26, 18, 10, 10); });
+      const sign = canvasTex(256, 48, (g, w, h) => { g.fillStyle = "#1c2132"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(255,201,160,.6)"; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = "#ffd2a8"; g.font = `600 26px "Chakra Petch", sans-serif`; g.fillText(r.title, 16, 33); g.fillStyle = "#e3a9bd"; g.fillRect(w - 26, 18, 10, 10); });
       if (ri === 0) at(root, new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.24), glow(0xffffff, { map: sign })), X, 0.6, BACK + 1.115);
       else at(root, new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.24), glow(0xffffff, { map: sign })), X, 3.3, BACK + 0.06);
       // blinking LED panel
@@ -444,11 +432,6 @@ export function buildShip({ root, register }) {
     const hz = stripeTex(hex(P.butter), "#23283a"); hz.repeat.set(4, 1);
     for (const x of [-5, 5, 15]) { const st = at(root, new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.35), new THREE.MeshStandardMaterial({ map: hz, roughness: 0.8 })), x, 0.006, -0.3); st.rotation.set(-Math.PI / 2, 0, Math.PI / 2); }
     updaters.push((t) => { bulbMats.forEach((m, i) => { const k = 0.8 + 0.2 * Math.sin(t * 1.4 + i * 1.9); m.color.setRGB(k, k * 0.82, k * 0.66); }); });
-
-    // crates
-    const crate = (x, z, s, c, ry = 0) => { const g = new THREE.Group(); g.position.set(x, s / 2, z); g.rotation.y = ry; root.add(g); at(g, box(s, s, s, c, 0.03)); for (const dy of [-s * 0.3, s * 0.3]) at(g, box(s + 0.02, 0.05, s + 0.02, 0x23283a, 0.01), 0, dy, 0); at(g, box(s * 0.4, s * 0.18, 0.01, mat(P.butter), 0.005), 0, 0, s / 2 + 0.006); return g; };
-    crate(-13.9, -2.2, 0.7, 0x5a6480, 0.1); crate(-13.85, -2.2, 0.5, 0x6f5a72, 0.3).position.y = 0.95;
-    crate(24.0, 1.6, 0.6, 0x5a6480, 0.3);
 
     // ── cockpit extras: overhead switches, nav hologram, radar screen, mug, headset
     {
@@ -487,24 +470,11 @@ export function buildShip({ root, register }) {
       const drw = new THREE.Group(); drw.position.set(X + 3.4, 2.4, BACK + 0.12); root.add(drw);
       at(drw, box(1.2, 0.9, 0.22, 0x4b5b7d, 0.02));
       for (let i = 0; i < 15; i++) { const c = [P.rose, P.powder, P.butter, P.sage, P.blush][i % 5]; at(drw, box(0.2, 0.13, 0.04, c, 0.01), -0.45 + (i % 5) * 0.225, 0.3 - Math.floor(i / 5) * 0.26, 0.12); }
-      const tb = new THREE.Group(); tb.position.set(X - 0.4, 0, -0.9); tb.rotation.y = 0.3; root.add(tb);
-      at(tb, box(0.8, 0.36, 0.38, P.rose, 0.04), 0, 0.18, 0); at(tb, box(0.8, 0.06, 0.38, 0xb8727f, 0.03), 0, 0.39, 0); at(tb, box(0.4, 0.04, 0.05, P.metal, 0.02, steel), 0, 0.45, 0);
-      const spool = at(root, cyl(0.22, 0.22, 0.16, P.slate, 24), X + 0.6, 0.22, -0.8); spool.rotation.x = Math.PI / 2; at(root, cyl(0.15, 0.15, 0.17, 0x8a6a80, 24), X + 0.6, 0.22, -0.8).rotation.x = Math.PI / 2;
       for (const dx of [-0.06, 0.06]) at(root, new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.015, 6, 16), mat(0x2b3550, { metalness: 0.5 })), X - 1.6 + dx, BY + 0.04, BZ + 0.4).rotation.x = Math.PI / 2;
-      at(root, box(0.16, 0.26, 0.06, P.butter, 0.03), X + 0.3, BY + 0.03, BZ + 0.45).rotation.x = -Math.PI / 2 + 0.05;
-      for (let i = 0; i < 3; i++) { const sd = at(root, cyl(0.012, 0.012, 0.3, P.metal, 6, steel), X - 2.0 + i * 0.12, BY + 0.02, BZ + 0.5); sd.rotation.z = Math.PI / 2; sd.rotation.y = 0.3 * i; at(root, cyl(0.02, 0.02, 0.1, [P.rose, P.blue, P.butter][i], 8), X - 1.85 + i * 0.12, BY + 0.02, BZ + 0.5 + 0.045 * i).rotation.z = Math.PI / 2; }
-      // droid-head box of parts on the floor
-      at(root, box(0.7, 0.35, 0.5, 0x8a6a80, 0.03), X - 4.2, 0.18, -0.6); for (let i = 0; i < 5; i++) at(root, sph(0.07 + Math.random() * 0.05, [P.metal, P.rose, P.powder][i % 3]), X - 4.4 + Math.random() * 0.4, 0.4, -0.7 + Math.random() * 0.2);
     }
     // ── terrarium extras: floor plants, hanging vines, mushrooms, stool, watering can, misting pipe
     {
       const X = 20;
-      for (const [dx, dz, s] of [[-3.6, 0.2, 0.9], [3.7, 0.6, 0.75], [-2.7, 0.9, 0.65]]) {
-        const pot = new THREE.Group(); pot.position.set(X + dx, 0, dz); pot.scale.setScalar(s); root.add(pot);
-        at(pot, cyl(0.25, 0.2, 0.4, [P.rose, P.slate, P.mauve][Math.floor(Math.random() * 3)], 16), 0, 0.2, 0);
-        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; pot.add(wire([[0, 0.38, 0], [Math.cos(a) * 0.15, 0.7, Math.sin(a) * 0.15], [Math.cos(a) * 0.35, 0.95 + Math.random() * 0.3, Math.sin(a) * 0.35]], P.sage, 0.025)); }
-        const bud = at(pot, sph(0.06, glow(0xe3a9bd)), 0, 1.15, 0); updaters.push((t) => bud.scale.setScalar(1 + Math.sin(t * 2 + dx) * 0.15));
-      }
       for (let i = 0; i < 7; i++) { const px = X - 3 + i * 1.0; if (Math.abs(px - X) < 1.8) continue; const len = 0.35 + Math.random() * 0.45; root.add(wire([[px, 4.38, 0.2], [px + 0.1, 4.38 - len * 0.5, 0.25], [px - 0.05, 4.38 - len, 0.2]], 0x7f9a8c, 0.018)); at(root, sph(0.035, glow(i % 2 ? 0x9fd0f0 : 0xe3a9bd)), px - 0.05, 4.36 - len, 0.2); }
       for (let i = 0; i < 4; i++) { const m = new THREE.Group(); m.position.set(X + 0.45 + i * 0.12, 0.95, -1.35 + (i % 2) * 0.15); root.add(m); at(m, cyl(0.012, 0.015, 0.1, 0xeeeeee, 6), 0, 0.05, 0); at(m, new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), glow(0x9fd0f0)), 0, 0.1, 0); }
       const stool = new THREE.Group(); stool.position.set(X + 1.8, 0, 0.9); root.add(stool);
@@ -519,7 +489,7 @@ export function buildShip({ root, register }) {
 
   let dir = 1, pause = 0;
   return {
-    rooms,
+    rooms, anchors,
     droid: sd,
     roomOf(id) { const map = { contact: 0, experience: 0, resume: 0, "deco-dice": 0, about: 1, suit: 1, skills: 2, "trash-robot": 2, tinyml: 2, r2: 2, combat: 2, "deco-saber": 2, bio: 3, "deco-jars": 3 }; return map[id] ?? -1; },
     update(t, dt, s) {

@@ -1,0 +1,368 @@
+{
+ "sofa_02": {
+  "name": "Sofa 02",
+  "authors": [
+   "Kirill Sannikov"
+  ],
+  "dims_mm": [
+   1807.1673512458801,
+   817.7513778209686,
+   709.4888985157013
+  ],
+  "url": "https://polyhaven.com/a/sofa_02"
+ },
+ "throw_pillows_01": {
+  "name": "Throw Pillows 01",
+  "authors": [
+   "Serhii Khromov"
+  ],
+  "dims_mm": [
+   1021.5678811073303,
+   627.4925470352173,
+   450.1592831220478
+  ],
+  "url": "https://polyhaven.com/a/throw_pillows_01"
+ },
+ "potted_plant_01": {
+  "name": "Potted Plant 01",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "dims_mm": [
+   588.9185070991516,
+   636.6117596626282,
+   1350.7787585258484
+  ],
+  "url": "https://polyhaven.com/a/potted_plant_01"
+ },
+ "potted_plant_02": {
+  "name": "Potted Plant 02",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "dims_mm": [
+   701.1570334434509,
+   657.3865860700607,
+   841.1787391305552
+  ],
+  "url": "https://polyhaven.com/a/potted_plant_02"
+ },
+ "side_table_01": {
+  "name": "Side Table 01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "dims_mm": [
+   550.0000715255737,
+   450.00001788139343,
+   550.6622816901654
+  ],
+  "url": "https://polyhaven.com/a/side_table_01"
+ },
+ "gamepad": {
+  "name": "Gamepad",
+  "authors": [
+   "Josh Dean"
+  ],
+  "dims_mm": [
+   404.0517807006836,
+   434.9614977836609,
+   18.924321746453643
+  ],
+  "url": "https://polyhaven.com/a/gamepad"
+ },
+ "industrial_wall_lamp": {
+  "name": "Industrial Wall Lamp",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "dims_mm": [
+   273.4608203172684,
+   140.37844325849136,
+   429.90660667419434
+  ],
+  "url": "https://polyhaven.com/a/industrial_wall_lamp"
+ },
+ "mounted_fluorescent_lights": {
+  "name": "Mounted Fluorescent Lights",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "dims_mm": [
+   912.1809005737305,
+   645.4365849494934,
+   35.35318718786584
+  ],
+  "url": "https://polyhaven.com/a/mounted_fluorescent_lights"
+ },
+ "modular_airduct_circular_01": {
+  "name": "Modular Airduct Circular 01",
+  "authors": [
+   "Riley Queen"
+  ],
+  "dims_mm": [
+   4170.705795288086,
+   1463.481143116951,
+   1324.144184589386
+  ],
+  "url": "https://polyhaven.com/a/modular_airduct_circular_01"
+ },
+ "bench_vice_01": {
+  "name": "Bench Vice 01",
+  "authors": [
+   "Yann Kervran",
+   "Antanas Kep"
+  ],
+  "dims_mm": [
+   200.48236846923828,
+   395.7868218421936,
+   271.6780751943588
+  ],
+  "url": "https://polyhaven.com/a/bench_vice_01"
+ },
+ "circuit_board": {
+  "name": "Circuit Board",
+  "authors": [
+   "Benny Weimer"
+  ],
+  "dims_mm": [
+   403.5058617591858,
+   397.3844349384308,
+   78.29589396715164
+  ],
+  "url": "https://polyhaven.com/a/circuit_board"
+ },
+ "retro_multimeter": {
+  "name": "Retro Multimeter",
+  "authors": [
+   "elli moeller"
+  ],
+  "dims_mm": [
+   215.97424149513245,
+   202.6422657072544,
+   278.6375405266881
+  ],
+  "url": "https://polyhaven.com/a/retro_multimeter"
+ },
+ "metal_tool_chest": {
+  "name": "Metal Tool Chest",
+  "authors": [
+   "Yann Kervran",
+   "John Hutcheson"
+  ],
+  "dims_mm": [
+   685.3884160518646,
+   407.15324878692627,
+   651.8355906009674
+  ],
+  "url": "https://polyhaven.com/a/metal_tool_chest"
+ },
+ "desk_lamp_arm_01": {
+  "name": "Desk Lamp Arm 01",
+  "authors": [
+   "Yann Kervran",
+   "Kuutti Siitonen"
+  ],
+  "dims_mm": [
+   617.3093914985657,
+   408.02252292633057,
+   879.0190517902374
+  ],
+  "url": "https://polyhaven.com/a/desk_lamp_arm_01"
+ },
+ "screwdrivers_02": {
+  "name": "Screwdrivers 02",
+  "authors": [
+   "BKS"
+  ],
+  "dims_mm": [
+   100.45838262885809,
+   269.9327766895294,
+   27.07698941230774
+  ],
+  "url": "https://polyhaven.com/a/screwdrivers_02"
+ },
+ "pliers": {
+  "name": "Pliers",
+  "authors": [
+   "PierreB3D"
+  ],
+  "dims_mm": [
+   55.28969317674637,
+   17.9854528978467,
+   179.78323251008987
+  ],
+  "url": "https://polyhaven.com/a/pliers"
+ },
+ "steel_frame_shelves_01": {
+  "name": "Steel Frame Shelves 01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "dims_mm": [
+   1097.4148511886597,
+   502.1176338195801,
+   2140.5010361922905
+  ],
+  "url": "https://polyhaven.com/a/steel_frame_shelves_01"
+ },
+ "wooden_military_crate": {
+  "name": "Wooden Military Crate",
+  "authors": [
+   "Prabhjinder Singh"
+  ],
+  "dims_mm": [
+   1242.0655488967896,
+   519.7786092758179,
+   464.8151993751526
+  ],
+  "url": "https://polyhaven.com/a/wooden_military_crate"
+ },
+ "old_military_crate": {
+  "name": "Old Military Crate",
+  "authors": [
+   "Jack Mava"
+  ],
+  "dims_mm": [
+   1815.3856992721558,
+   979.0960550308228,
+   300.932839512825
+  ],
+  "url": "https://polyhaven.com/a/old_military_crate"
+ },
+ "metal_toolbox": {
+  "name": "Metal Toolbox",
+  "authors": [
+   "Mateusz Sadek"
+  ],
+  "dims_mm": [
+   400.0099003314972,
+   292.32875257730484,
+   347.10586071014404
+  ],
+  "url": "https://polyhaven.com/a/metal_toolbox"
+ },
+ "vintage_spacecraft_instrument": {
+  "name": "Vintage Spacecraft Instrument",
+  "authors": [
+   "Micha\u0142 Wi\u015bniewski"
+  ],
+  "dims_mm": [
+   410.28693318367004,
+   204.4019252061844,
+   269.28550004959106
+  ],
+  "url": "https://polyhaven.com/a/vintage_spacecraft_instrument"
+ },
+ "vintage_radio_transceiver": {
+  "name": "Vintage Radio Transceiver",
+  "authors": [
+   "Mateusz Sadek"
+  ],
+  "dims_mm": [
+   618.1803643703461,
+   417.8741127252579,
+   434.39279100857675
+  ],
+  "url": "https://polyhaven.com/a/vintage_radio_transceiver"
+ },
+ "clipboard": {
+  "name": "Clipboard",
+  "authors": [
+   "ProgrammerOnCoffee"
+  ],
+  "dims_mm": [
+   228.6001443862915,
+   336.55010163784027,
+   41.990341851487756
+  ],
+  "url": "https://polyhaven.com/a/clipboard"
+ },
+ "office_notepads": {
+  "name": "Office Notepads",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "dims_mm": [
+   1102.7901768684387,
+   659.8375737667084,
+   21.99999988079071
+  ],
+  "url": "https://polyhaven.com/a/office_notepads"
+ },
+ "anthurium_botany_01": {
+  "name": "Anthurium Botany 01",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "dims_mm": [
+   2806.4264059066772,
+   1800.9886145591736,
+   506.7181019112468
+  ],
+  "url": "https://polyhaven.com/a/anthurium_botany_01"
+ },
+ "calathea_orbifolia_01": {
+  "name": "Calathea Orbifolia 01",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "dims_mm": [
+   2491.507411003113,
+   1193.592220544815,
+   424.2942640557885
+  ],
+  "url": "https://polyhaven.com/a/calathea_orbifolia_01"
+ },
+ "fern_02": {
+  "name": "Fern 02",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "dims_mm": [
+   1972.5302457809448,
+   1724.0281701087952,
+   427.6947118341923
+  ],
+  "url": "https://polyhaven.com/a/fern_02"
+ },
+ "seeding_tray_01": {
+  "name": "Seedling Tray 01",
+  "authors": [
+   "Satyaki Mandal"
+  ],
+  "dims_mm": [
+   220.20762413740158,
+   220.20763158798218,
+   60.76497957110405
+  ],
+  "url": "https://polyhaven.com/a/seeding_tray_01"
+ },
+ "industrial_microscope": {
+  "name": "Industrial Microscope",
+  "authors": [
+   "Lukas Walzer"
+  ],
+  "dims_mm": [
+   214.53481912612915,
+   498.0906546115875,
+   461.7440301226452
+  ],
+  "url": "https://polyhaven.com/a/industrial_microscope"
+ },
+ "chemistry_set": {
+  "name": "Chemistry Set",
+  "authors": [
+   "Ji\u0159\u00ed Pt\u00e1\u010dek"
+  ],
+  "dims_mm": [
+   1078.3504843711853,
+   353.92560064792633,
+   429.01350278407335
+  ],
+  "url": "https://polyhaven.com/a/chemistry_set"
+ }
+}

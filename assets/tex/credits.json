@@ -1,0 +1,30 @@
+{
+ "blue_metal_plate": {
+  "name": "Blue Metal Plate",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "url": "https://polyhaven.com/a/blue_metal_plate"
+ },
+ "rusty_metal_grid": {
+  "name": "Rusty Metal Grid",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "url": "https://polyhaven.com/a/rusty_metal_grid"
+ },
+ "rusty_painted_metal": {
+  "name": "Rusty Painted Metal",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "url": "https://polyhaven.com/a/rusty_painted_metal"
+ },
+ "small_hangar_01": {
+  "name": "Small Hangar 01",
+  "authors": [
+   "Sergej Majboroda"
+  ],
+  "url": "https://polyhaven.com/a/small_hangar_01"
+ }
+}

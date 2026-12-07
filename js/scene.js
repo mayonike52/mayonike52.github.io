@@ -10,6 +10,8 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { dressProps } from "./three/props.js";
 
 // tilt-shift: blur grows away from a horizontal focus band (miniature look)
 const TiltShift = {
@@ -22,7 +24,8 @@ const TiltShift = {
       c += (texture2D(tDiffuse, vUv + o * 3.2307692308) + texture2D(tDiffuse, vUv - o * 3.2307692308)) * 0.0702702703;
       gl_FragColor = c; }`
 };
-const RAIL = 56; // px reserved on the left for the room rail (interior only)
+let labelBoxesReset = null;
+const RAIL = 0; // px reserved on the left for the room rail (interior only)
 
 const BASE_FOV = 38;
 
@@ -56,6 +59,13 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
   const ship = makeWorld(buildShip);
   space.onFlash = () => onLevel && onLevel(STOPS_FLASH, "flash");
   const STOPS_FLASH = { key: "space", index: 0 };
+  // image-based lighting: reflections that make metal read as metal
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  new RGBELoader().load("assets/tex/small_hangar_01_1k.hdr", hdr => { scene.environment = pmrem.fromEquirectangular(hdr).texture; hdr.dispose();
+    // hand-built materials get a gentle share of the reflections; real props keep their own
+    for (const [r, k] of [[ship.root, 0.35], [space.root, 0.55]]) r.traverse(o => { if (o.isMesh && o.material && !o.userData.prop && "envMapIntensity" in o.material) o.material.envMapIntensity = k; });
+  });
+  dressProps({ root: ship.root, anchors: ship.anchors }).then(() => { labelBoxesReset && labelBoxesReset(); });
   space.home.pos = new THREE.Vector3(...space.home.pos); space.home.target = new THREE.Vector3(...space.home.target);
 
   const STOPS = [
@@ -69,13 +79,13 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     const bg = isShip ? 0x10131f : 0x000000;
     scene.background = new THREE.Color(bg); scene.fog.color.setHex(bg);
     scene.fog.near = isShip ? 14 : 200; scene.fog.far = isShip ? 32 : 400;
-    renderer.toneMappingExposure = isShip ? 1.15 : 1.05;
+    renderer.toneMappingExposure = isShip ? 0.92 : 0.95;
     if (typeof applyOffset === "function") applyOffset(isShip);
   }
   function applyOffset(isShip = ship.root.visible) {
     const w = container.clientWidth, h = container.clientHeight;
     if (isShip && w > 760) camera.setViewOffset(w, h, -RAIL, 0, w, h); else camera.clearViewOffset();
-    tiltH.enabled = tiltV.enabled = isShip; bloom.strength = isShip ? 0.55 : 0.8;
+    tiltH.enabled = tiltV.enabled = isShip; bloom.strength = isShip ? 0.32 : 0.55; bloom.threshold = isShip ? 0.93 : 0.88;
     camera.updateProjectionMatrix();
   }
   applyWorld(false);
@@ -84,10 +94,25 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
   const camTarget = space.home.target.clone();
   camera.position.copy(space.home.pos);
   const tween = { active: false };
-  const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeInOut = t => -(Math.cos(Math.PI * t) - 1) / 2;
   const easeIn = t => t * t * t, easeOut = t => 1 - Math.pow(1 - t, 3);
   function fly(pos, tgt, { dur = 1.1, fov = BASE_FOV, ease = easeInOut } = {}) {
     return new Promise(res => Object.assign(tween, { active: true, t: 0, dur, ease, done: res, fromFov: camera.fov, toFov: fov, fromPos: camera.position.clone(), toPos: pos.clone(), fromTgt: camTarget.clone(), toTgt: tgt.clone() }));
+  }
+  // critically damped spring for in-ship moves: smooth, and interruptible mid-flight
+  const spring = { active: false, pos: new THREE.Vector3(), tgt: new THREE.Vector3(), vp: new THREE.Vector3(), vt: new THREE.Vector3(), done: null, w: 4.2 };
+  function glide(pos, tgt, w = 4.2) {
+    if (spring.done) spring.done();
+    tween.active = false;
+    return new Promise(res => { spring.active = true; spring.pos.copy(pos); spring.tgt.copy(tgt); spring.done = res; spring.w = w; });
+  }
+  function stepSpring(dt) {
+    const w = spring.w, k = w * w, c = 2 * w;
+    for (const [cur, goal, v] of [[camera.position, spring.pos, spring.vp], [camTarget, spring.tgt, spring.vt]]) {
+      v.addScaledVector(goal.clone().sub(cur), k * dt).addScaledVector(v, -c * dt); cur.addScaledVector(v, dt);
+    }
+    if (camera.fov !== BASE_FOV) { camera.fov += (BASE_FOV - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
+    if (camera.position.distanceTo(spring.pos) < 0.004 && camTarget.distanceTo(spring.tgt) < 0.004 && spring.vp.length() < 0.01) { spring.active = false; const d = spring.done; spring.done = null; d && d(); }
   }
   function fitHome(s = STOPS[stop]) {
     const p = s.home.pos.clone(), a = camera.aspect;
@@ -124,7 +149,9 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     } else {
       // walk between rooms: lateral dolly
       stop = i; onLevel && onLevel(to, "walk");
-      await fly(fitHome(to), to.home.target, { dur: 1.2 });
+      transitioning = false; onLevel && onLevel(to, "done");
+      await glide(fitHome(to), to.home.target, 3.4);
+      return;
     }
     transitioning = false;
     onLevel && onLevel(to, "done");
@@ -138,10 +165,10 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     const g = ship.interactables.find(o => o.userData.interactive.id === id && o.userData.interactive.focus);
     if (!g) return false;
     focused = g; const f = g.userData.interactive.focus;
-    await fly(new THREE.Vector3(...f.pos), new THREE.Vector3(...f.target));
+    await glide(new THREE.Vector3(...f.pos), new THREE.Vector3(...f.target), 4.5);
     return true;
   }
-  function reset() { focused = null; return fly(fitHome(), STOPS[stop].home.target); }
+  function reset() { focused = null; return inShip() ? glide(fitHome(), STOPS[stop].home.target, 3.8) : fly(fitHome(), STOPS[stop].home.target); }
 
   // ── picking ──
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2(9, 9), pSmooth = new THREE.Vector2(), zero = new THREE.Vector2();
@@ -192,7 +219,8 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
 
   // ── floating labels over focusable things in the current room ──
   const labelBoxes = new Map(); const tmp = new THREE.Vector3(), box3 = new THREE.Box3();
-  let frameN = 0;
+  let frameN = 0, ftAcc = 0, ftN = 0;
+  labelBoxesReset = () => labelBoxes.clear();
   function computeLabels() {
     if (!inShip() || transitioning || focused || tween.active) return [];
     const room = ship.rooms[stop - 1], out = [];
@@ -213,15 +241,16 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
   const state = { hovered: null, focused: null, lookPoint, pointer };
   let introNotified = false;
   function frame() {
-    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
     setHover(enabled && space.introDone && !tween.active && !transitioning ? pick() : null);
     pSmooth.lerp(Math.abs(pointer.x) > 2 ? zero : pointer, 0.04);
-    if (tween.active) {
+    if (spring.active && !tween.active) stepSpring(dt);
+    else if (tween.active) {
       tween.t = Math.min(1, tween.t + dt / tween.dur); const k = tween.ease(tween.t);
       camera.position.lerpVectors(tween.fromPos, tween.toPos, k); camTarget.lerpVectors(tween.fromTgt, tween.toTgt, k);
       camera.fov = tween.fromFov + (tween.toFov - tween.fromFov) * k; camera.updateProjectionMatrix();
       if (tween.t >= 1) { tween.active = false; tween.done && tween.done(); }
-    } else if (!focused && !transitioning) {
+    } else if (!focused && !transitioning && !spring.active) {
       const base = fitHome(), amt = inShip() ? 0.45 : 0.9;
       camera.position.x += (base.x + pSmooth.x * amt - camera.position.x) * 0.06;
       camera.position.y += (base.y + pSmooth.y * amt * 0.5 - camera.position.y) * 0.06;
@@ -234,6 +263,11 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     (inShip() ? ship : space).update(t, dt, state);
     if (!introNotified && space.introDone && enabled) { introNotified = true; onLevel && onLevel(STOPS[0], "intro-done"); }
     composer.render();
+    // adaptive resolution: drop pixel ratio if frames run long
+    ftAcc += dt; ftN++;
+    if (ftN === 90) { const avg = ftAcc / ftN; ftAcc = 0; ftN = 0; const pr = renderer.getPixelRatio();
+      if (avg > 0.026 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.5)); composer.setPixelRatio(renderer.getPixelRatio()); }
+      else if (avg < 0.014 && pr < Math.min(window.devicePixelRatio, 2)) { renderer.setPixelRatio(Math.min(pr + 0.25, Math.min(window.devicePixelRatio, 2))); composer.setPixelRatio(renderer.getPixelRatio()); } }
     if (onLabels && (frameN++ % 2 === 0)) onLabels(computeLabels());
   }
   // compile both worlds up front
@@ -242,6 +276,7 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
   requestAnimationFrame(() => { onLevel && onLevel(STOPS[0], "done"); onReady && onReady(); });
 
   return {
+    get moving() { return spring.active || tween.active || transitioning; },
     levels: STOPS.map(s => ({ key: s.key, title: s.title, sub: s.sub })),
     get level() { return stop; },
     goTo, focus, reset,
