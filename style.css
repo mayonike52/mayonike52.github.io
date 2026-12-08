@@ -621,3 +621,7 @@ body:not(.intro-done) .hud-hint, body.panel-open .hud-hint { opacity: 0; }
   #scalebar.deck button { padding: 8px 12px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { #panel { transition: opacity .2s; clip-path: none; } }
+
+/* room-to-room cut: a short dip that hides the bulkheads mid-move */
+#roomfade { position: fixed; inset: 0; z-index: 8; pointer-events: none; background: #0E1120; opacity: 0; transition: opacity .32s ease; }
+#roomfade.on { opacity: 1; transition: opacity .16s ease; }

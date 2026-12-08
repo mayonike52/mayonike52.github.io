@@ -24,17 +24,18 @@ const TiltShift = {
       c += (texture2D(tDiffuse, vUv + o * 3.2307692308) + texture2D(tDiffuse, vUv - o * 3.2307692308)) * 0.0702702703;
       gl_FragColor = c; }`
 };
-let labelBoxesReset = null;
+let labelBoxesReset = null, perfLow = false;
 const RAIL = 0; // px reserved on the left for the room rail (interior only)
 
 const BASE_FOV = 38;
 
 export function createWorld(container, { onSelect, onHover, onReady, onLevel, onLabels } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const MAX_PR = Math.min(window.devicePixelRatio, 1.5);
+  renderer.setPixelRatio(MAX_PR);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -57,15 +58,31 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
   };
   const space = makeWorld(buildSpace);
   const ship = makeWorld(buildShip);
+  const ROOM_X = ship.rooms.map(r => r.x), BOUNDS = [-15, -5, 5, 15, 25];
+  const roomOfObj = new Map(), _cb = new THREE.Box3();
+  function assignRooms() {
+    roomOfObj.clear();
+    for (const c of ship.root.children) {
+      if (c.isLight) continue;
+      _cb.setFromObject(c); if (_cb.isEmpty()) continue;
+      if (_cb.max.x - _cb.min.x > 11) continue;                       // shell: floor, walls, pipes
+      const cx = (_cb.min.x + _cb.max.x) / 2;
+      if (BOUNDS.some(b => Math.abs(cx - b) < 0.4)) continue;          // bulkheads stay visible
+      let best = 0; ROOM_X.forEach((x, k) => { if (Math.abs(cx - x) < Math.abs(cx - ROOM_X[best])) best = k; });
+      roomOfObj.set(c, best);
+    }
+  }
+  function cullTo(stopIdx) { const r = stopIdx - 1; roomOfObj.forEach((idx, c) => { c.visible = r < 0 || idx === r; }); renderer.shadowMap.needsUpdate = true; }
+  assignRooms();
   space.onFlash = () => onLevel && onLevel(STOPS_FLASH, "flash");
   const STOPS_FLASH = { key: "space", index: 0 };
   // image-based lighting: reflections that make metal read as metal
   const pmrem = new THREE.PMREMGenerator(renderer);
   new RGBELoader().load("assets/tex/small_hangar_01_1k.hdr", hdr => { scene.environment = pmrem.fromEquirectangular(hdr).texture; hdr.dispose();
     // hand-built materials get a gentle share of the reflections; real props keep their own
-    for (const [r, k] of [[ship.root, 0.35], [space.root, 0.55]]) r.traverse(o => { if (o.isMesh && o.material && !o.userData.prop && "envMapIntensity" in o.material) o.material.envMapIntensity = k; });
+    for (const [r, k] of [[ship.root, 0.35], [space.root, 0.55]]) r.traverse(o => { if (o.isMesh && o.material && !o.userData.prop && "envMapIntensity" in o.material) o.material.envMapIntensity = o.material.userData.keepEnv ? 0.9 : k; });
   });
-  dressProps({ root: ship.root, anchors: ship.anchors }).then(() => { labelBoxesReset && labelBoxesReset(); });
+  dressProps({ root: ship.root, anchors: ship.anchors }).then(() => { labelBoxesReset && labelBoxesReset(); assignRooms(); if (inShip()) cullTo(stop); });
   space.home.pos = new THREE.Vector3(...space.home.pos); space.home.target = new THREE.Vector3(...space.home.target);
 
   const STOPS = [
@@ -85,7 +102,7 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
   function applyOffset(isShip = ship.root.visible) {
     const w = container.clientWidth, h = container.clientHeight;
     if (isShip && w > 760) camera.setViewOffset(w, h, -RAIL, 0, w, h); else camera.clearViewOffset();
-    tiltH.enabled = tiltV.enabled = isShip; bloom.strength = isShip ? 0.32 : 0.55; bloom.threshold = isShip ? 0.93 : 0.88;
+    tiltH.enabled = tiltV.enabled = isShip && !perfLow; bloom.strength = isShip ? 0.32 : 0.4; bloom.threshold = isShip ? 0.93 : 0.97;
     camera.updateProjectionMatrix();
   }
   applyWorld(false);
@@ -97,6 +114,7 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
   const easeInOut = t => -(Math.cos(Math.PI * t) - 1) / 2;
   const easeIn = t => t * t * t, easeOut = t => 1 - Math.pow(1 - t, 3);
   function fly(pos, tgt, { dur = 1.1, fov = BASE_FOV, ease = easeInOut } = {}) {
+    cancelSpring(); // a leftover spring must never steer the camera after a cinematic move
     return new Promise(res => Object.assign(tween, { active: true, t: 0, dur, ease, done: res, fromFov: camera.fov, toFov: fov, fromPos: camera.position.clone(), toPos: pos.clone(), fromTgt: camTarget.clone(), toTgt: tgt.clone() }));
   }
   // critically damped spring for in-ship moves: smooth, and interruptible mid-flight
@@ -106,6 +124,7 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     tween.active = false;
     return new Promise(res => { spring.active = true; spring.pos.copy(pos); spring.tgt.copy(tgt); spring.done = res; spring.w = w; });
   }
+  function cancelSpring() { if (!spring.active && !spring.done) return; spring.active = false; spring.vp.set(0, 0, 0); spring.vt.set(0, 0, 0); const d = spring.done; spring.done = null; d && d(); }
   function stepSpring(dt) {
     const w = spring.w, k = w * w, c = 2 * w;
     for (const [cur, goal, v] of [[camera.position, spring.pos, spring.vp], [camTarget, spring.tgt, spring.vt]]) {
@@ -132,14 +151,14 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
       onLevel && onLevel(to, "out");
       const portal = space.shipGroup.localToWorld(new THREE.Vector3(...space.portal));
       await fly(portal.clone().add(new THREE.Vector3(0.6, 0.4, 1.2)), portal, { dur: 1.1, fov: 14, ease: easeIn });
-      stop = i; applyWorld(true);
+      stop = i; applyWorld(true); cullTo(i);
       const home = fitHome(to);
       camera.position.copy(home.clone().add(new THREE.Vector3(0, 0.6, 7))); camTarget.copy(to.home.target); camera.fov = 60; camera.updateProjectionMatrix();
       onLevel && onLevel(to, "in");
       await fly(home, to.home.target, { dur: 1.4, ease: easeOut });
     } else if (inShip() && i === 0) {
       // exit: pull out of the hull into space
-      onLevel && onLevel(to, "out");
+      onLevel && onLevel(to, "out"); cancelSpring(); focused = null;
       await fly(camera.position.clone().add(new THREE.Vector3(0, 1.5, 9)), camTarget, { dur: 0.9, fov: 60, ease: easeIn });
       stop = 0; applyWorld(false);
       const portal = space.shipGroup.localToWorld(new THREE.Vector3(...space.portal));
@@ -148,9 +167,16 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
       await fly(fitHome(to), to.home.target, { dur: 1.5, ease: easeOut });
     } else {
       // walk between rooms: lateral dolly
+      const dir = Math.sign(i - stop) || 1;
       stop = i; onLevel && onLevel(to, "walk");
+      await new Promise(r => setTimeout(r, 170));
+      cancelSpring(); cullTo(i);
+      const home = fitHome(to);
+      camera.position.copy(home).add(new THREE.Vector3(0.9 * dir, 0.25, 1.4)); camTarget.copy(to.home.target).add(new THREE.Vector3(0.35 * dir, 0, 0));
+      onLevel && onLevel(to, "cut");
       transitioning = false; onLevel && onLevel(to, "done");
-      await glide(fitHome(to), to.home.target, 3.4);
+      if (pendingStop !== null && pendingStop !== stop) { const n = pendingStop; pendingStop = null; goTo(n); return; }
+      await glide(home, to.home.target, 3.6);
       return;
     }
     transitioning = false;
@@ -264,12 +290,14 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     state.hovered = hovered; state.focused = focused;
     (inShip() ? ship : space).update(t, dt, state);
     if (!introNotified && space.introDone && enabled) { introNotified = true; onLevel && onLevel(STOPS[0], "intro-done"); }
+    if (frameN % 4 === 0) renderer.shadowMap.needsUpdate = true;
     composer.render();
     // adaptive resolution: drop pixel ratio if frames run long
     ftAcc += dt; ftN++;
     if (ftN === 90) { const avg = ftAcc / ftN; ftAcc = 0; ftN = 0; const pr = renderer.getPixelRatio();
-      if (avg > 0.026 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.5)); composer.setPixelRatio(renderer.getPixelRatio()); }
-      else if (avg < 0.014 && pr < Math.min(window.devicePixelRatio, 2)) { renderer.setPixelRatio(Math.min(pr + 0.25, Math.min(window.devicePixelRatio, 2))); composer.setPixelRatio(renderer.getPixelRatio()); } }
+      if (avg > 0.024 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.25)); composer.setPixelRatio(renderer.getPixelRatio()); }
+      else if (avg > 0.024 && !perfLow) { perfLow = true; applyOffset(); }   // still slow at 1x: drop the tilt-shift blur
+      else if (avg < 0.013 && pr < MAX_PR) { renderer.setPixelRatio(Math.min(pr + 0.25, MAX_PR)); composer.setPixelRatio(renderer.getPixelRatio()); } }
     if (onLabels && (frameN++ % 2 === 0)) onLabels(computeLabels());
   }
   // compile both worlds up front

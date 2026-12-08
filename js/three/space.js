@@ -2,9 +2,10 @@
 import { THREE, P, mat, shadow, box, cyl, sph, at, canvasTex, glow, dotTex } from "./lib.js";
 
 export function buildSpace({ root, register }) {
-  root.add(new THREE.AmbientLight(0x8090b8, 0.35));
-  const sun = new THREE.DirectionalLight(0xffeef2, 2.2); sun.position.set(-8, 5, 6); root.add(sun);
-  const rimL = new THREE.DirectionalLight(0x9fb2e6, 1.2); rimL.position.set(8, -2, -6); root.add(rimL);
+  root.add(new THREE.AmbientLight(0x6070a0, 0.18));
+  const sun = new THREE.DirectionalLight(0xfff1e8, 2.6); sun.position.set(-7, 6, 7); root.add(sun);
+  const rimL = new THREE.DirectionalLight(0x8fb4ff, 1.5); rimL.position.set(6, 2.5, -9); root.add(rimL);
+  const under = new THREE.DirectionalLight(0xd49aae, 0.5); under.position.set(0, -6, 4); root.add(under);
 
   // classic starfield: pure black, crisp white dots in three brightness layers
   const starTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d"); const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,255,255,.9)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
@@ -45,8 +46,11 @@ export function buildSpace({ root, register }) {
     for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(60,58,66,${Math.random() * 0.12})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 6 + Math.random() * 40); }
     for (let i = 0; i < 18; i++) { const x = Math.random() * w, y = 60 + Math.random() * 200, r = 10 + Math.random() * 30; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(50,46,52,.35)"); gr.addColorStop(1, "rgba(50,46,52,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
   });
-  const hull = new THREE.MeshStandardMaterial({ map: hullTex, roughness: 0.62, metalness: 0.28 });
-  const hullD = mat(0x9da2ad, { roughness: 0.6, metalness: 0.3 }), dark = mat(0x2a2f40, { roughness: 0.5 }), mid = mat(0x7d8392, { roughness: 0.55, metalness: 0.35 });
+  const tl = new THREE.TextureLoader();
+  const detail = (k, rx, ry) => { const t = tl.load(`assets/tex/blue_metal_plate_${k}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t; };
+  const hull = new THREE.MeshStandardMaterial({ map: hullTex, normalMap: detail("nor", 14, 3), normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: detail("arm", 14, 3), roughness: 0.9, metalness: 0.55 });
+  hull.userData.keepEnv = true;
+  const hullD = new THREE.MeshStandardMaterial({ color: 0xa9aeb8, normalMap: detail("nor", 3, 3), normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: detail("arm", 3, 3), roughness: 0.95, metalness: 0.3 }), dark = mat(0x22273a, { roughness: 0.55, metalness: 0.4 }), mid = mat(0x8a909e, { roughness: 0.6, metalness: 0.45 });
   // saucer (lathe profile)
   const prof = [[0.001, 0.66], [0.55, 0.66], [0.62, 0.52], [1.0, 0.5], [2.6, 0.38], [3.1, 0.22], [3.25, 0.06], [3.25, -0.06], [3.1, -0.22], [2.6, -0.34], [1.0, -0.42], [0.001, -0.45]].map(([r, y]) => new THREE.Vector2(r, y));
   const saucer = shadow(new THREE.Mesh(new THREE.LatheGeometry(prof, 96), hull)); ship.add(saucer);
@@ -62,13 +66,13 @@ export function buildSpace({ root, register }) {
   at(ship, box(0.6, 0.3, 0.9, mid, 0.04), 2.05, 0, 0);
   // cockpit tube on the starboard side
   const ck0 = new THREE.Vector3(1.55, 0.04, 2.55), ck1 = new THREE.Vector3(3.05, 0.04, 2.95), ckDir = ck1.clone().sub(ck0), ckLen = ckDir.length(); ckDir.normalize();
-  const tube = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, ckLen, 24), hullD)); tube.position.copy(ck0.clone().add(ck1).multiplyScalar(0.5)); tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ckDir); ship.add(tube);
-  for (let i = 1; i < 4; i++) { const rr = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.025, 6, 24), mid); rr.position.copy(ck0.clone().addScaledVector(ckDir, ckLen * i / 4)); rr.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ckDir); ship.add(rr); }
-  at(ship, box(0.9, 0.36, 0.7, hullD, 0.08), 1.45, 0.02, 2.45).rotation.y = -0.25;
+  const tubeProf = [[0.001, 0], [0.36, 0], [0.37, 0.15], [0.33, ckLen * 0.55], [0.3, ckLen * 0.85], [0.27, ckLen], [0.001, ckLen]].map(([r, y]) => new THREE.Vector2(r, y));
+  const tube = shadow(new THREE.Mesh(new THREE.LatheGeometry(tubeProf, 40), hullD)); tube.position.copy(ck0); tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ckDir); ship.add(tube);
+  for (let i = 1; i < 4; i++) { const rr = new THREE.Mesh(new THREE.TorusGeometry(0.335 - i * 0.015, 0.012, 6, 40), dark); rr.position.copy(ck0.clone().addScaledVector(ckDir, ckLen * i / 4)); rr.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ckDir); ship.add(rr); }
   const canopy = new THREE.Group(); canopy.position.copy(ck1); canopy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ckDir); ship.add(canopy);
-  at(canopy, new THREE.Mesh(new THREE.ConeGeometry(0.31, 0.5, 24, 1, true), hullD), 0, 0.25, 0);
-  at(canopy, new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x1a2236, { roughness: 0.1, metalness: 0.7, emissive: 0x9fd0f0, emissiveIntensity: 0.25 })), 0, 0.42, 0);
-  for (let i = 0; i < 6; i++) { const rib = at(canopy, box(0.025, 0.36, 0.025, dark, 0.005), Math.cos(i / 6 * Math.PI * 2) * 0.2, 0.32, Math.sin(i / 6 * Math.PI * 2) * 0.2); rib.lookAt(canopy.localToWorld(new THREE.Vector3(0, 1, 0))); }
+  const coneProf = [[0.27, 0], [0.24, 0.18], [0.16, 0.34], [0.001, 0.4]].map(([r, y]) => new THREE.Vector2(r, y));
+  at(canopy, new THREE.Mesh(new THREE.LatheGeometry(coneProf, 40), mat(0x141a2c, { roughness: 0.08, metalness: 0.85, emissive: 0x6f9fd0, emissiveIntensity: 0.12 })), 0, 0, 0);
+  at(canopy, new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.015, 6, 40), mid), 0, 0.18, 0).rotation.x = Math.PI / 2;
   // radar dish (port-forward) + quad turret (top centre)
   const dishG = new THREE.Group(); dishG.position.set(1.5, topY(1.9), -1.25); ship.add(dishG);
   at(dishG, cyl(0.05, 0.08, 0.3, mid, 10), 0, 0.15, 0);
@@ -80,13 +84,17 @@ export function buildSpace({ root, register }) {
   for (const dz of [-0.12, 0.12]) for (const dy of [0.12, 0.2]) at(turret, cyl(0.025, 0.025, 0.7, dark, 8), 0.5, dy, dz).rotation.z = Math.PI / 2;
   // docking rings on both flanks
   for (const sgn of [1, -1]) { const d = at(ship, cyl(0.28, 0.32, 0.36, mid, 24), -0.2, 0, sgn * 3.15); d.rotation.x = Math.PI / 2; at(ship, cyl(0.2, 0.2, 0.38, dark, 24), -0.2, 0, sgn * 3.16).rotation.x = Math.PI / 2; }
-  // surface greebles following the hull slope
-  for (let i = 0; i < 320; i++) {
-    const a = Math.random() * Math.PI * 2, r = 1.15 + Math.random() * 1.75;
-    if (Math.cos(a) > 0.55 && Math.abs(Math.sin(a)) < 0.6) continue;
-    const g = at(ship, box(0.05 + Math.random() * 0.16, 0.02 + Math.random() * 0.05, 0.05 + Math.random() * 0.14, Math.random() < 0.6 ? mid : hullD, 0.01), Math.cos(a) * r, topY(r) + 0.03, Math.sin(a) * r);
-    g.rotation.y = -a; g.rotation.z = (r - 1) * 0.075 * Math.sign(Math.cos(a));
+  // surface detail: flush equipment in two rings, radial ribs, rim ribs
+  const gMats = [mid, hullD, mat(0x9aa0ad, { roughness: 0.7, metalness: 0.4 })];
+  for (let i = 0; i < 260; i++) {
+    const band = i % 3 === 0 ? [1.05, 1.28] : i % 3 === 1 ? [1.36, 1.62] : [2.28, 2.62];
+    const a2 = Math.random() * Math.PI * 2, r = band[0] + Math.random() * (band[1] - band[0]);
+    if (Math.cos(a2) > 0.6 && Math.abs(Math.sin(a2)) < 0.55 && r > 1.9) continue;
+    const h = 0.012 + Math.random() * 0.035;
+    const g = at(ship, box(0.04 + Math.random() * 0.12, h, 0.04 + Math.random() * 0.1, gMats[i % 3], 0.006), Math.cos(a2) * r, topY(r) + h / 2 - 0.004, Math.sin(a2) * r);
+    g.rotation.y = -a2; g.rotation.z = (r - 1) * 0.075; g.castShadow = false;
   }
+  for (let i = 0; i < 72; i++) { const a2 = i / 72 * Math.PI * 2; if (Math.cos(a2) > 0.62 && Math.abs(Math.sin(a2)) < 0.5) continue; const rr = at(ship, box(0.05, 0.2, 0.09, i % 2 ? mid : dark, 0.01), Math.cos(a2) * 3.22, 0, Math.sin(a2) * 3.22); rr.rotation.y = -a2; }
   for (const r of [1.3, 2.2]) { const tr = at(ship, new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 6, 96), dark), 0, topY(r) + 0.01, 0); tr.rotation.x = Math.PI / 2; }
   // rear engine strip (the big blue curve)
   const engineGlows = [];

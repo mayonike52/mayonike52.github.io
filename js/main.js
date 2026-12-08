@@ -389,6 +389,8 @@ function onLevel(L, phase) {
   const fx = $("#zoomfx");
   if (phase === "out") { fx.style.setProperty("--fx", "#" + L.bg.toString(16).padStart(6, "0")); $("#zoomScale").textContent = L.index === 0 ? "Exterior" : "Boarding"; $("#zoomTitle").textContent = L.index === 0 ? "back to deep space" : "welcome aboard"; fx.classList.add("show"); }
   if (phase === "in") setTimeout(() => fx.classList.remove("show"), 250);
+  if (phase === "walk") $("#roomfade").classList.add("on");
+  if (phase === "cut") requestAnimationFrame(() => $("#roomfade").classList.remove("on"));
   if (phase === "intro-done") { document.body.classList.add("intro-done"); }
   if (phase === "flash") { const f = $("#hyperflash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); return; }
   if (["done", "in", "walk", "intro-done"].includes(phase)) {

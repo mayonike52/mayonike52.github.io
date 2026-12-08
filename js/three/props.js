@@ -23,7 +23,8 @@ export async function dressProps({ root, anchors }) {
     const c = box.getCenter(new THREE.Vector3());
     obj.position.set(-c.x * k, ground ? -box.min.y * k : -c.y * k, -c.z * k);
     wrap.position.set(x, y, z); wrap.rotation.set(rx, ry, rz);
-    obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.prop = true; if (o.material) o.material.envMapIntensity = 0.6; } });
+    const big = Math.max(size.x, size.y, size.z) * k > 0.6;
+    obj.traverse(o => { if (o.isMesh) { o.castShadow = big; o.receiveShadow = true; o.userData.prop = true; if (o.material) o.material.envMapIntensity = 0.6; } });
     parent.add(wrap); return wrap;
   }
 
