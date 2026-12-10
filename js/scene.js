@@ -245,7 +245,9 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
 
   // ── floating labels over focusable things in the current room ──
   const labelBoxes = new Map(); const tmp = new THREE.Vector3(), box3 = new THREE.Box3();
-  let frameN = 0, ftAcc = 0, ftN = 0;
+  let frameN = 0, ftAcc = performance.now(), ftN = 0, fxLevel = 0;
+  // ?fps in the URL shows a live readout, for diagnosing slow machines
+  const fpsEl = new URLSearchParams(location.search).has("fps") ? Object.assign(document.body.appendChild(document.createElement("div")), { style: "position:fixed;left:12px;bottom:12px;z-index:99;font:13px sans-serif;color:#fff;background:#000a;padding:4px 8px;border-radius:6px" }) : null;
   labelBoxesReset = () => labelBoxes.clear();
   function computeLabels() {
     if (!inShip() || transitioning || focused || tween.active) return [];
@@ -289,12 +291,17 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     (inShip() ? ship : space).update(t, dt, state);
     if (!introNotified && space.introDone && enabled) { introNotified = true; onLevel && onLevel(STOPS[0], "intro-done"); }
     if (frameN % 4 === 0) renderer.shadowMap.needsUpdate = true;
-    composer.render();
+    if (fxLevel === 0) composer.render(); else renderer.render(scene, camera); // level 1+: skip bloom
     // adaptive resolution: drop pixel ratio if frames run long
-    ftAcc += dt; ftN++;
-    if (ftN === 90) { const avg = ftAcc / ftN; ftAcc = 0; ftN = 0; const pr = renderer.getPixelRatio();
-      if (avg > 0.024 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.25)); composer.setPixelRatio(renderer.getPixelRatio()); }
-      else if (avg < 0.013 && pr < MAX_PR) { renderer.setPixelRatio(Math.min(pr + 0.25, MAX_PR)); composer.setPixelRatio(renderer.getPixelRatio()); } }
+    // quality ladder, judged on real time every 1.5 s: resolution down to 0.6x, then no bloom, then no shadows
+    const now = performance.now(); ftN++;
+    if (now - ftAcc > 1500) { const fps = ftN * 1000 / (now - ftAcc); ftAcc = now; ftN = 0; const pr = renderer.getPixelRatio();
+      if (fpsEl) fpsEl.textContent = `${fps.toFixed(0)} fps · ${pr.toFixed(2)}x · fx ${fxLevel}`;
+      if (fps < 45) {
+        if (pr > 0.6) { renderer.setPixelRatio(Math.max(0.6, pr - 0.2)); composer.setPixelRatio(renderer.getPixelRatio()); }
+        else if (fxLevel < 2 && ++fxLevel === 2) { renderer.shadowMap.enabled = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+      } else if (fps > 58 && pr < MAX_PR && fxLevel === 0) { renderer.setPixelRatio(Math.min(pr + 0.1, MAX_PR)); composer.setPixelRatio(renderer.getPixelRatio()); }
+    }
     if (onLabels && (frameN++ % 2 === 0)) onLabels(computeLabels());
   }
   // compile both worlds up front
