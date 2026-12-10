@@ -26,7 +26,7 @@ function skillsHTML() {
 }
 function contactHTML() {
   return `<div class="contact">
-    <a class="contact-row" href="mailto:${PROFILE.email}"><span class="ci">✉</span><span><b>Email</b><small>${PROFILE.email}</small></span><span class="arrow">↗</span></a>
+    <a class="contact-row" href="mailto:${PROFILE.email}"><span class="ci"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></span><span><b>Email</b><small>${PROFILE.email}</small></span><span class="arrow">↗</span></a>
     <a class="contact-row" href="${PROFILE.linkedin}" target="_blank" rel="noopener"><span class="ci">in</span><span><b>LinkedIn</b><small>sughosh-desai</small></span><span class="arrow">↗</span></a>
     <a class="contact-row" href="${PROFILE.github}" target="_blank" rel="noopener"><span class="ci">gh</span><span><b>GitHub</b><small>mayonike52</small></span><span class="arrow">↗</span></a>
   </div>`;
@@ -91,10 +91,9 @@ function combatHTML(compact = false) {
   return `
   <header class="cb-hero">
     <div class="cb-hero-text">
-      <div class="label">${esc(c.team)}</div>
       <h2 class="cb-name">${esc(c.robot.toUpperCase())}</h2>
-      <p class="cb-role">${esc(c.role)} · ${esc(c.dates)}</p>
-      <div class="cb-badge"><span>🏆</span><b>4th Place · Semifinalist</b><small>WATBOTS Combat Robotics Tournament 2026</small></div>
+      <p class="cb-role">${esc(c.role)}, ${esc(c.team)}. ${esc(c.dates)}</p>
+      <div class="cb-badge"><b>4th place, semifinalist</b><small>WATBOTS Combat Robotics Tournament 2026</small></div>
       <p class="cb-summary">${esc(c.summary)}</p>
     </div>
     <figure class="cb-photo"><img src="${esc(c.photo)}" alt="Batmobile, a black vertical-spinner combat robot with forks and foam wheels" loading="lazy"></figure>
@@ -102,7 +101,6 @@ function combatHTML(compact = false) {
   <div class="cb-stats">${c.stats.map(s => `<div><dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd></div>`).join("")}</div>
 
   <section class="cb-block">
-    <div class="label">Fight footage</div>
     <h3>${esc(c.video.title)}</h3>
     <div class="media cb-video"><video controls playsinline preload="none" poster="${esc(c.video.poster)}" src="${esc(c.video.src)}"></video></div>
     <p class="caption">${esc(c.video.caption)}</p>
@@ -223,9 +221,9 @@ function openProject(id) {
   $("#modalDesc").textContent = p.desc;
   $("#modalTags").innerHTML = statusHTML(p) + tagsHTML(p.tags);
   const tabs = [];
-  if (p.video) tabs.push(["video", "▶ Video"]);
-  if (p.schematics.length) tabs.push(["schematics", "▦ Schematics"]);
-  tabs.push(["links", "⌥ Code & links"]);
+  if (p.video) tabs.push(["video", "Video"]);
+  if (p.schematics.length) tabs.push(["schematics", "Schematics"]);
+  tabs.push(["links", "Code and links"]);
   $("#modalTabs").innerHTML = tabs.map(([k, l], i) => `<button class="${i === 0 ? "active" : ""}" data-tab="${k}">${l}</button>`).join("");
   const render = k => {
     const c = $("#modalContent");

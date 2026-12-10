@@ -23,7 +23,7 @@ export function buildShip({ root, register }) {
   // ── lighting ──
   root.add(new THREE.HemisphereLight(0xb9c6e6, 0x2a2f40, 0.55));
   const key = new THREE.DirectionalLight(0xffe6d6, 0.9); key.position.set(XC, 9, 9); key.target.position.set(XC, 0, -1);
-  key.castShadow = true; key.shadow.mapSize.set(4096, 1024); Object.assign(key.shadow.camera, { left: -22, right: 22, top: 6, bottom: -2, near: 1, far: 30 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.03;
+  key.castShadow = true; key.shadow.mapSize.set(2048, 512); Object.assign(key.shadow.camera, { left: -22, right: 22, top: 6, bottom: -2, near: 1, far: 30 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.03;
   root.add(key, key.target);
   ROOMS.forEach(r => {
     const a = new THREE.PointLight(C.amber, 9, 9, 1.6); a.position.set(r.x, 3.9, 0); root.add(a);
@@ -279,11 +279,10 @@ export function buildShip({ root, register }) {
     crystal.scale.y = 1.8;
     const blade = at(hilt, new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 1.5, 16), glow(0xcfe6ff)), 0, 1.1, 0);
     const bladeGlow = at(hilt, new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1.55, 16), new THREE.MeshBasicMaterial({ color: 0x7fb4ff, transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending })), 0, 1.1, 0);
-    const saberLight = new THREE.PointLight(0x8fbaff, 0, 3, 2); saberLight.position.set(X + 0.3, BY + 0.35, BZ + 0.4); root.add(saberLight);
     at(root, wire([[X - 0.85, BY + 0.3, BZ + 0.15], [X - 1.1, BY + 0.05, BZ + 0.4], [X - 1.4, BY + 0.01, BZ + 0.1]], P.rose, 0.01));
     register(saber, "deco-saber", "Lightsaber build (hover to ignite)", null);
     let ign = 0;
-    updaters.push((t, dt, s) => { const want = s.hovered === saber ? 1 : 0; ign += (want - ign) * 0.12; blade.scale.y = Math.max(0.001, ign); blade.position.y = 0.3 + 0.75 * ign; bladeGlow.scale.y = blade.scale.y; bladeGlow.position.y = blade.position.y; blade.visible = bladeGlow.visible = ign > 0.02; bladeGlow.material.opacity = 0.22 + Math.random() * 0.06; saberLight.intensity = ign * (5 + Math.random()); crystal.rotation.y += dt * 1.5; });
+    updaters.push((t, dt, s) => { const want = s.hovered === saber ? 1 : 0; ign += (want - ign) * 0.12; blade.scale.y = Math.max(0.001, ign); blade.position.y = 0.3 + 0.75 * ign; bladeGlow.scale.y = blade.scale.y; bladeGlow.position.y = blade.position.y; blade.visible = bladeGlow.visible = ign > 0.02; bladeGlow.material.opacity = 0.22 + Math.random() * 0.06; crystal.rotation.y += dt * 1.5; });
 
     // TinyML board + oscilloscope
     tiny = new THREE.Group(); tiny.position.set(X + 1.2, BY, BZ + 0.15); tiny.rotation.y = 0.15; root.add(tiny);

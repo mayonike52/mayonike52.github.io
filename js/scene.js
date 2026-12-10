@@ -8,34 +8,24 @@ import { buildShip } from "./three/ship.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { dressProps } from "./three/props.js";
 
-// tilt-shift: blur grows away from a horizontal focus band (miniature look)
-const TiltShift = {
-  uniforms: { tDiffuse: { value: null }, delta: { value: new THREE.Vector2(1 / 1024, 0) }, focus: { value: 0.52 }, range: { value: 0.42 }, amount: { value: 2.2 } },
-  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 delta; uniform float focus, range, amount; varying vec2 vUv;
-    void main(){ float d = clamp(abs(vUv.y - focus) / range, 0.0, 1.0); vec2 o = delta * amount * d * d;
-      vec4 c = texture2D(tDiffuse, vUv) * 0.2270270270;
-      c += (texture2D(tDiffuse, vUv + o * 1.3846153846) + texture2D(tDiffuse, vUv - o * 1.3846153846)) * 0.3162162162;
-      c += (texture2D(tDiffuse, vUv + o * 3.2307692308) + texture2D(tDiffuse, vUv - o * 3.2307692308)) * 0.0702702703;
-      gl_FragColor = c; }`
-};
-let labelBoxesReset = null, perfLow = false;
+let labelBoxesReset = null;
 const RAIL = 0; // px reserved on the left for the room rail (interior only)
 
 const BASE_FOV = 38;
 
 export function createWorld(container, { onSelect, onHover, onReady, onLevel, onLabels } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  const MAX_PR = Math.min(window.devicePixelRatio, 1.5);
+  // pixel budget: big/high-DPI screens would otherwise shade 2-4x the pixels of a 1080p screen
+  let MAX_PR = Math.min(window.devicePixelRatio, 1.5);
+  const budgetPR = () => Math.max(0.75, Math.min(Math.min(window.devicePixelRatio, 1.5), Math.sqrt(2.0e6 / (container.clientWidth * container.clientHeight))));
   renderer.setPixelRatio(MAX_PR);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -44,7 +34,7 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.55, 0.45, 0.82); composer.addPass(bloom);
-  const tiltH = new ShaderPass(TiltShift), tiltV = new ShaderPass(TiltShift); composer.addPass(tiltH); composer.addPass(tiltV);
+  const bloomSetSize = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => bloomSetSize(Math.round(w / 2), Math.round(h / 2)); // half-res bloom
   composer.addPass(new OutputPass());
 
   const makeWorld = (build) => {
@@ -72,7 +62,15 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
       roomOfObj.set(c, best);
     }
   }
-  function cullTo(stopIdx) { const r = stopIdx - 1; roomOfObj.forEach((idx, c) => { c.visible = r < 0 || idx === r; }); renderer.shadowMap.needsUpdate = true; }
+  const roomLights = ROOM_X.map(() => []);
+  for (const l of [...ship.root.children]) if (l.isPointLight) {
+    let best = 0; ROOM_X.forEach((x, k) => { if (Math.abs(l.position.x - x) < Math.abs(l.position.x - ROOM_X[best])) best = k; });
+    roomLights[best].push({ pos: l.position.clone(), color: l.color.clone(), intensity: l.intensity, distance: l.distance, decay: l.decay }); ship.root.remove(l);
+  }
+  const POOL = Math.max(...roomLights.map(r => r.length));
+  const pool = Array.from({ length: POOL }, () => { const l = new THREE.PointLight(0xffffff, 0); ship.root.add(l); return l; });
+  function lightRoom(r) { pool.forEach((l, k) => { const spec = roomLights[r] && roomLights[r][k]; if (!spec) { l.intensity = 0; return; } l.position.copy(spec.pos); l.color.copy(spec.color); l.intensity = spec.intensity; l.distance = spec.distance; l.decay = spec.decay; }); }
+  function cullTo(stopIdx) { const r = stopIdx - 1; roomOfObj.forEach((idx, c) => { c.visible = r < 0 || idx === r; }); if (r >= 0) lightRoom(r); renderer.shadowMap.needsUpdate = true; }
   assignRooms();
   space.onFlash = () => onLevel && onLevel(STOPS_FLASH, "flash");
   const STOPS_FLASH = { key: "space", index: 0 };
@@ -102,7 +100,7 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
   function applyOffset(isShip = ship.root.visible) {
     const w = container.clientWidth, h = container.clientHeight;
     if (isShip && w > 760) camera.setViewOffset(w, h, -RAIL, 0, w, h); else camera.clearViewOffset();
-    tiltH.enabled = tiltV.enabled = isShip && !perfLow; bloom.strength = isShip ? 0.32 : 0.4; bloom.threshold = isShip ? 0.93 : 0.97;
+    bloom.strength = isShip ? 0.32 : 0.4; bloom.threshold = isShip ? 0.93 : 0.97;
     camera.updateProjectionMatrix();
   }
   applyWorld(false);
@@ -238,8 +236,8 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
 
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
+    MAX_PR = budgetPR(); if (renderer.getPixelRatio() > MAX_PR) { renderer.setPixelRatio(MAX_PR); composer.setPixelRatio(MAX_PR); }
     renderer.setSize(w, h); composer.setSize(w, h); camera.aspect = w / h;
-    tiltH.uniforms.delta.value.set(1 / w, 0); tiltV.uniforms.delta.value.set(0, 1 / h);
     applyOffset();
     if (!focused && !tween.active) camera.position.copy(fitHome());
   }
@@ -296,7 +294,6 @@ export function createWorld(container, { onSelect, onHover, onReady, onLevel, on
     ftAcc += dt; ftN++;
     if (ftN === 90) { const avg = ftAcc / ftN; ftAcc = 0; ftN = 0; const pr = renderer.getPixelRatio();
       if (avg > 0.024 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.25)); composer.setPixelRatio(renderer.getPixelRatio()); }
-      else if (avg > 0.024 && !perfLow) { perfLow = true; applyOffset(); }   // still slow at 1x: drop the tilt-shift blur
       else if (avg < 0.013 && pr < MAX_PR) { renderer.setPixelRatio(Math.min(pr + 0.25, MAX_PR)); composer.setPixelRatio(renderer.getPixelRatio()); } }
     if (onLabels && (frameN++ % 2 === 0)) onLabels(computeLabels());
   }
