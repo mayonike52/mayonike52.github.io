@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T01:24:11+00:00",
+  "title": "Design System: Sughosh Desai — Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "void": {
+        "role": "neutral",
+        "displayName": "Deep Void",
+        "canonical": "oklch(13.7% 0.016 277)",
+        "tonalRamp": [
+          "oklch(15% 0.009 277)",
+          "oklch(25% 0.011 277)",
+          "oklch(35% 0.013 277)",
+          "oklch(48% 0.015 277)",
+          "oklch(62% 0.015 277)",
+          "oklch(75% 0.013 277)",
+          "oklch(86% 0.011 277)",
+          "oklch(95% 0.009 277)"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Hull Navy",
+        "canonical": "oklch(18.0% 0.023 272)",
+        "tonalRamp": [
+          "oklch(15% 0.013 272)",
+          "oklch(25% 0.015 272)",
+          "oklch(35% 0.018 272)",
+          "oklch(48% 0.021 272)",
+          "oklch(62% 0.021 272)",
+          "oklch(75% 0.018 272)",
+          "oklch(86% 0.015 272)",
+          "oklch(95% 0.013 272)"
+        ]
+      },
+      "hull": {
+        "role": "neutral",
+        "displayName": "Hull Plate",
+        "canonical": "oklch(22.0% 0.030 270)",
+        "tonalRamp": [
+          "oklch(15% 0.017 270)",
+          "oklch(25% 0.020 270)",
+          "oklch(35% 0.023 270)",
+          "oklch(48% 0.028 270)",
+          "oklch(62% 0.028 270)",
+          "oklch(75% 0.023 270)",
+          "oklch(86% 0.020 270)",
+          "oklch(95% 0.017 270)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Console Panel",
+        "canonical": "oklch(25.6% 0.037 270)",
+        "tonalRamp": [
+          "oklch(15% 0.021 270)",
+          "oklch(25% 0.025 270)",
+          "oklch(35% 0.029 270)",
+          "oklch(48% 0.034 270)",
+          "oklch(62% 0.034 270)",
+          "oklch(75% 0.029 270)",
+          "oklch(86% 0.024 270)",
+          "oklch(95% 0.021 270)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(168, 205, 239, .14)"
+      },
+      "line-2": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "rgba(168, 205, 239, .28)"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Console White",
+        "canonical": "oklch(94.3% 0.011 270)",
+        "tonalRamp": [
+          "oklch(15% 0.006 270)",
+          "oklch(25% 0.007 270)",
+          "oklch(35% 0.009 270)",
+          "oklch(48% 0.010 270)",
+          "oklch(62% 0.010 270)",
+          "oklch(75% 0.009 270)",
+          "oklch(86% 0.007 270)",
+          "oklch(95% 0.006 270)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Readout Grey",
+        "canonical": "oklch(76.1% 0.031 269)",
+        "tonalRamp": [
+          "oklch(15% 0.017 269)",
+          "oklch(25% 0.021 269)",
+          "oklch(35% 0.024 269)",
+          "oklch(48% 0.029 269)",
+          "oklch(62% 0.029 269)",
+          "oklch(75% 0.024 269)",
+          "oklch(86% 0.021 269)",
+          "oklch(95% 0.017 269)"
+        ]
+      },
+      "amber": {
+        "role": "primary",
+        "displayName": "Docking Amber",
+        "canonical": "oklch(84.7% 0.076 61)",
+        "tonalRamp": [
+          "oklch(15% 0.043 61)",
+          "oklch(25% 0.051 61)",
+          "oklch(35% 0.059 61)",
+          "oklch(48% 0.070 61)",
+          "oklch(62% 0.070 61)",
+          "oklch(75% 0.059 61)",
+          "oklch(86% 0.050 61)",
+          "oklch(95% 0.043 61)"
+        ]
+      },
+      "amber-hi": {
+        "role": "primary",
+        "displayName": "Amber Flare",
+        "canonical": "oklch(89.7% 0.057 65)",
+        "tonalRamp": [
+          "oklch(15% 0.032 65)",
+          "oklch(25% 0.038 65)",
+          "oklch(35% 0.045 65)",
+          "oklch(48% 0.053 65)",
+          "oklch(62% 0.053 65)",
+          "oklch(75% 0.045 65)",
+          "oklch(86% 0.038 65)",
+          "oklch(95% 0.032 65)"
+        ]
+      },
+      "holo": {
+        "role": "secondary",
+        "displayName": "Holo Blue",
+        "canonical": "oklch(83.3% 0.062 246)",
+        "tonalRamp": [
+          "oklch(15% 0.035 246)",
+          "oklch(25% 0.042 246)",
+          "oklch(35% 0.048 246)",
+          "oklch(48% 0.057 246)",
+          "oklch(62% 0.057 246)",
+          "oklch(75% 0.048 246)",
+          "oklch(86% 0.041 246)",
+          "oklch(95% 0.035 246)"
+        ]
+      },
+      "saber": {
+        "role": "tertiary",
+        "displayName": "Saber Pink",
+        "canonical": "oklch(77.6% 0.084 356)",
+        "tonalRamp": [
+          "oklch(15% 0.047 356)",
+          "oklch(25% 0.057 356)",
+          "oklch(35% 0.066 356)",
+          "oklch(48% 0.078 356)",
+          "oklch(62% 0.078 356)",
+          "oklch(75% 0.066 356)",
+          "oklch(86% 0.056 356)",
+          "oklch(95% 0.047 356)"
+        ]
+      },
+      "on-amber": {
+        "role": "neutral",
+        "displayName": "Cargo Ink",
+        "canonical": "#1A1420"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The name in the hero, once per page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles."
+      },
+      "role": {
+        "displayName": "Role",
+        "purpose": "The one-line role under the name, in holo."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Project names."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Headings inside frames and ledgers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose, captions and list items."
+      },
+      "body-lede": {
+        "displayName": "Body Lede",
+        "purpose": "Hero lede and section subtitles."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, nav, ledger terms, status, manifest keys."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Captions, footer, figcaptions."
+      }
+    },
+    "shadows": [
+      {
+        "name": "amber-lift",
+        "value": "0 6px 16px -8px rgba(0, 0, 0, .6)",
+        "purpose": "Primary amber button at rest."
+      },
+      {
+        "name": "amber-lift-hover",
+        "value": "0 10px 22px -10px rgba(0, 0, 0, .7)",
+        "purpose": "Primary amber button on hover."
+      },
+      {
+        "name": "lightbox-scrim",
+        "value": "rgba(5, 6, 12, .85)",
+        "purpose": "Dialog ::backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "All transitions and entrances."
+      },
+      {
+        "name": "hover",
+        "value": ".2s to .35s",
+        "purpose": "Color, border and background transitions."
+      },
+      {
+        "name": "settle",
+        "value": "1.1s, staggered .12s to .4s; from opacity 0, translateY(14px), blur(6px)",
+        "purpose": "Hero copy and manifest entrance as the starfield stops streaking."
+      },
+      {
+        "name": "pop",
+        "value": ".45s; from opacity 0, scale(.96)",
+        "purpose": "Lightbox open."
+      },
+      {
+        "name": "drift",
+        "value": "9s ease-in-out infinite alternate; translate 0 -10px, rotate -1deg",
+        "purpose": "Ship art idle float."
+      },
+      {
+        "name": "hyperspace-jump",
+        "value": "900ms radial streak, power 2.2 easing",
+        "purpose": "Transition into ship.html from data-jump links."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce disables all animation and smooth scroll",
+        "purpose": "Accessibility floor."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "980px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      }
+    ],
+    "focusRing": "2px solid #F2C29A, offset 3px",
+    "scope": "index.html, home.css, js/home.js only; ship.html and style.css are out of scope."
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Amber key for the resume and email path; one per view.",
+      "html": "<a class=\"ds-btn ds-btn-amber\" href=\"#\">Open resume</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1;letter-spacing:.01em;text-decoration:none;padding:14px 20px;border-radius:10px;border:1px solid transparent;cursor:pointer;background:none;color:#E9ECF4;transition:background-color .25s cubic-bezier(.16,1,.3,1),border-color .25s cubic-bezier(.16,1,.3,1),transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s cubic-bezier(.16,1,.3,1);} .ds-btn:active{transform:translateY(1px);} .ds-btn:focus-visible{outline:2px solid #F2C29A;outline-offset:3px;} .ds-btn-amber{background:#F2C29A;color:#1A1420;box-shadow:0 6px 16px -8px rgba(0,0,0,.6);} .ds-btn-amber:hover{background:#F8D6B6;transform:translateY(-1px);box-shadow:0 10px 22px -10px rgba(0,0,0,.7);}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action on a hairline border.",
+      "html": "<a class=\"ds-btn ds-btn-ghost\" href=\"#\">See the work</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1;letter-spacing:.01em;text-decoration:none;padding:14px 20px;border-radius:10px;border:1px solid transparent;cursor:pointer;background:none;color:#E9ECF4;transition:background-color .25s cubic-bezier(.16,1,.3,1),border-color .25s cubic-bezier(.16,1,.3,1),transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s cubic-bezier(.16,1,.3,1);} .ds-btn:active{transform:translateY(1px);} .ds-btn:focus-visible{outline:2px solid #F2C29A;outline-offset:3px;} .ds-btn-ghost{border-color:rgba(168,205,239,.28);} .ds-btn-ghost:hover{border-color:#A8CDEF;background:rgba(168,205,239,.07);}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Tertiary holo action beside the primary pair.",
+      "html": "<a class=\"ds-btn ds-btn-text\" href=\"#\">Email me</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1;letter-spacing:.01em;text-decoration:none;padding:14px 20px;border-radius:10px;border:1px solid transparent;cursor:pointer;background:none;color:#E9ECF4;transition:background-color .25s cubic-bezier(.16,1,.3,1),border-color .25s cubic-bezier(.16,1,.3,1),transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s cubic-bezier(.16,1,.3,1);} .ds-btn:active{transform:translateY(1px);} .ds-btn:focus-visible{outline:2px solid #F2C29A;outline-offset:3px;} .ds-btn-text{color:#A8CDEF;padding-inline:6px;} .ds-btn-text:hover{color:#E9ECF4;}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Fixed bar: name, section links with amber indicator, ship and resume actions.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-nav-name\" href=\"#\">Sughosh Desai</a><nav class=\"ds-nav-links\"><a href=\"#\" class=\"on\">Projects</a><a href=\"#\">Experience</a><a href=\"#\">Contact</a></nav><a class=\"ds-nav-cta\" href=\"#\">Resume</a></header>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:24px;padding:14px 24px;background:rgba(14,17,28,.94);border-bottom:1px solid rgba(168,205,239,.14);} .ds-nav-name{font-family:'Chakra Petch',system-ui,sans-serif;font-weight:700;font-size:18px;line-height:1;color:#E9ECF4;text-decoration:none;} .ds-nav-links{display:flex;gap:4px;margin-left:auto;} .ds-nav-links a{position:relative;color:#A9B1C6;text-decoration:none;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:500;font-size:15px;line-height:1;padding:10px 12px;border-radius:8px;transition:color .2s;} .ds-nav-links a:hover,.ds-nav-links a.on{color:#E9ECF4;} .ds-nav-links a.on::after{content:'';position:absolute;left:12px;right:12px;bottom:2px;height:2px;border-radius:2px;background:#F2C29A;} .ds-nav a:focus-visible{outline:2px solid #F2C29A;outline-offset:3px;} .ds-nav-cta{font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:14px;line-height:1;padding:10px 14px;border-radius:10px;background:#F2C29A;color:#1A1420;text-decoration:none;} .ds-nav-cta:hover{background:#F8D6B6;}"
+    },
+    {
+      "name": "Console Frame",
+      "kind": "card",
+      "refersTo": "console-frame",
+      "description": "Signature hairline container with two holo corner ticks; media and status panels only.",
+      "html": "<div class=\"ds-frame\" style=\"padding:24px\"><h3 class=\"ds-frame-h\">Education</h3><p class=\"ds-frame-p\">Nanotechnology Engineering, University of Waterloo</p></div>",
+      "css": ".ds-frame{position:relative;border:1px solid rgba(168,205,239,.14);border-radius:14px;background:linear-gradient(180deg,rgba(28,34,53,.7),rgba(21,26,41,.7));color:#E9ECF4;} .ds-frame::before,.ds-frame::after{content:'';position:absolute;width:12px;height:12px;border-color:#A8CDEF;border-style:solid;opacity:.9;pointer-events:none;} .ds-frame::before{top:-5px;left:-5px;border-width:2px 0 0 2px;} .ds-frame::after{bottom:-5px;right:-5px;border-width:0 2px 2px 0;} .ds-frame-h{margin:0 0 8px;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:1.05rem;color:#A8CDEF;} .ds-frame-p{margin:0;font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:15px;line-height:1.6;color:#A9B1C6;}"
+    },
+    {
+      "name": "Manifest",
+      "kind": "custom",
+      "refersTo": "manifest-row",
+      "description": "Hero status panel: Now / Building / Next rows on hairlines.",
+      "html": "<aside class=\"ds-frame ds-manifest\"><p class=\"ds-m-title\"><span class=\"ds-dot\"></span>Ship's manifest</p><ul><li><a href=\"#\"><span class=\"ds-mk\">Now</span><span class=\"ds-mv\">Co-op search for hardware roles</span></a></li><li><a href=\"#\" class=\"ds-next\"><span class=\"ds-mk\">Next</span><span class=\"ds-mv\">Bio-robotics</span></a></li></ul></aside>",
+      "css": ".ds-frame{position:relative;border:1px solid rgba(168,205,239,.14);border-radius:14px;background:linear-gradient(180deg,rgba(28,34,53,.7),rgba(21,26,41,.7));color:#E9ECF4;} .ds-frame::before,.ds-frame::after{content:'';position:absolute;width:12px;height:12px;border-color:#A8CDEF;border-style:solid;opacity:.9;pointer-events:none;} .ds-frame::before{top:-5px;left:-5px;border-width:2px 0 0 2px;} .ds-frame::after{bottom:-5px;right:-5px;border-width:0 2px 2px 0;} .ds-manifest{padding:22px 22px 10px;} .ds-m-title{display:flex;align-items:center;gap:10px;margin:0;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1;padding-bottom:14px;border-bottom:1px solid rgba(168,205,239,.14);} .ds-dot{width:8px;height:8px;border-radius:50%;background:#A8CDEF;} .ds-manifest ul{list-style:none;margin:0;padding:0;} .ds-manifest li+li{border-top:1px solid rgba(168,205,239,.14);} .ds-manifest a{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:14px 4px;text-decoration:none;color:#E9ECF4;border-radius:8px;transition:background-color .2s,transform .35s cubic-bezier(.16,1,.3,1);} .ds-manifest a:hover{background:rgba(168,205,239,.06);transform:translateX(3px);} .ds-manifest a:focus-visible{outline:2px solid #F2C29A;outline-offset:3px;} .ds-mk{font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:14px;line-height:1.5;color:#A8CDEF;} .ds-next .ds-mk{color:#E2A0B8;} .ds-mv{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:15px;line-height:1.5;}"
+    },
+    {
+      "name": "Ledger",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Term/value rows on hairlines for project status, stack and files.",
+      "html": "<dl class=\"ds-ledger\"><div><dt>Status</dt><dd><span class=\"ds-status ds-wip\">In progress</span></dd></div><div><dt>Stack</dt><dd>Arduino, C++, TinyML</dd></div><div><dt>Files</dt><dd><a class=\"ds-link\" href=\"#\">Wiring schematic <svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M5 2h7v7M12 2L3 11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a></dd></div></dl>",
+      "css": ".ds-ledger{margin:0;border-top:1px solid rgba(168,205,239,.14);color:#E9ECF4;} .ds-ledger div{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid rgba(168,205,239,.14);align-items:baseline;} .ds-ledger dt{font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:14px;line-height:1.4;color:#A9B1C6;} .ds-ledger dd{margin:0;font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:15px;} .ds-status{display:inline-flex;align-items:center;gap:8px;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:14px;line-height:1;color:#A8CDEF;} .ds-status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;} .ds-wip{color:#E2A0B8;} .ds-link{display:inline-flex;align-items:center;gap:6px;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1;color:#A8CDEF;text-decoration:underline;text-decoration-color:rgba(168,205,239,.35);text-underline-offset:.3em;transition:color .2s,text-decoration-color .2s;} .ds-link:hover{color:#E9ECF4;text-decoration-color:#E9ECF4;} .ds-link:focus-visible{outline:2px solid #F2C29A;outline-offset:3px;}"
+    },
+    {
+      "name": "Thumbnail",
+      "kind": "custom",
+      "refersTo": "shot-thumb",
+      "description": "4:3 image tile with label plate; opens the lightbox.",
+      "html": "<button class=\"ds-shot\"><span class=\"ds-shot-img\"></span><span class=\"ds-shot-label\">CAD render</span></button>",
+      "css": ".ds-shot{position:relative;display:block;width:220px;padding:0;border:1px solid rgba(168,205,239,.14);border-radius:12px;overflow:hidden;cursor:zoom-in;background:#151A29;aspect-ratio:4/3;} .ds-shot-img{position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 45%,#2A3350,#151A29);opacity:.9;transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .3s;} .ds-shot:hover .ds-shot-img{transform:scale(1.05);opacity:1;} .ds-shot:hover{border-color:rgba(168,205,239,.28);} .ds-shot:focus-visible{outline:2px solid #F2C29A;outline-offset:3px;} .ds-shot-label{position:absolute;left:10px;bottom:10px;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:13px;line-height:1;color:#E9ECF4;background:rgba(14,17,28,.88);padding:7px 10px;border-radius:6px;}"
+    },
+    {
+      "name": "Big Email",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Contact address at display scale in amber with a draw-in underline.",
+      "html": "<a class=\"ds-mail\" href=\"#\">s55desai@uwaterloo.ca</a>",
+      "css": ".ds-mail{display:inline-block;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:600;font-size:clamp(1.5rem,4.4vw,3rem);line-height:1.1;color:#F2C29A;text-decoration:none;letter-spacing:-.01em;background:linear-gradient(#F2C29A,#F2C29A) 0 100%/0 2px no-repeat;padding-bottom:6px;transition:background-size .6s cubic-bezier(.16,1,.3,1);overflow-wrap:anywhere;} .ds-mail:hover{background-size:100% 2px;} .ds-mail:focus-visible{outline:2px solid #F2C29A;outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Flight Manifest",
+    "overview": "The page is a ship's manifest read just after dropping out of hyperspace: a calm navy hull, a field of slow stars, and a ledger of real cargo (combat robots, video, CAD, schematics) set out in hairline console frames. Nothing on the page claims; it lists what is aboard and lets the footage prove it. The starfield streaks on load and settles, and the copy settles with it.\n\nThe tone is calm but working. The ground is deep, cool navy, the type is a squared technical display face over a highly legible reading face, and color is rationed: one warm amber for the action that matters, holo blue for data and links, saber pink only for what is unfinished or next. The world rejects the generic developer-portfolio hero and card grid: records are rows on hairlines, not tiles.",
+    "keyCharacteristics": [
+      "Dark navy ground with a tiled faint starfield and a live canvas starfield in the hero.",
+      "Hairline console frames with two corner ticks, used for media and status panels only.",
+      "Data written as ledger rows (term on the left, value on the right) separated by hairlines.",
+      "Three accents with fixed meanings: amber acts, holo informs, saber means next.",
+      "Motion is atmospheric and slow (settle, drift, hyperspace jump) and fully disabled under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Amber Rule",
+        "body": "Amber marks the path to the resume and the inbox, and nothing else; if a second unrelated element turns amber, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Saber Means Next Rule",
+        "body": "Saber pink appears only where something is in progress or coming next; finished work is holo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Chakra Petch speaks for the ship (anything you click, scan or read as data); Atkinson speaks for the person (anything you read as a sentence). Never set a paragraph in the display face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hull Is Flat Rule",
+        "body": "Only the amber button casts a shadow; every other surface separates by tone and hairline.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two Ticks Rule",
+        "body": "A console frame carries exactly two 12px corner ticks (2px strokes), top-left and bottom-right, offset 5px outside the border, in holo (saber on the \"What's next\" frame). Ticks belong to frames only.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep amber (#F2C29A) for the resume and email path, focus and the nav indicator only.",
+      "Do use saber (#E2A0B8) exclusively for in-progress and next items.",
+      "Do set records as ledger rows on 1px holo-tinted hairlines (rgba(168, 205, 239, .14)).",
+      "Do put video and imagery inside console frames with two corner ticks.",
+      "Do use Chakra Petch for anything clicked or scanned and Atkinson Hyperlegible for sentences.",
+      "Do draw icons as inline SVG strokes in currentColor (1.6 to 1.8px).",
+      "Do gate every animation behind `prefers-reduced-motion: no-preference`, easing on cubic-bezier(.16, 1, .3, 1)."
+    ],
+    "donts": [
+      "Don't lay projects out as a grid of cards; each project is media beside a ledger.",
+      "Don't add shadows beyond the amber button; separate surfaces by tone and hairline.",
+      "Don't add uppercase eyebrows or kickers above headings; section titles stand alone in sentence case.",
+      "Don't use neutral grey borders; hairlines are always holo-tinted.",
+      "Don't add corner ticks to anything that is not a console frame.",
+      "Don't introduce a fourth accent color."
+    ]
+  }
+}

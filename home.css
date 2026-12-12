@@ -133,8 +133,6 @@ figcaption { font-size: 14px; color: var(--muted); padding: 12px 6px 4px; }
 .status { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1 var(--display); }
 .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .s-done { color: var(--holo); } .s-wip { color: var(--saber); }
-.tags { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.tags li { font-size: 13px; color: var(--text); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line-2); }
 .proj-links { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 18px; }
 .link { display: inline-flex; align-items: center; gap: 6px; font: 600 15px/1 var(--display); color: var(--holo); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(168, 205, 239, .35); text-underline-offset: .3em; transition: color .2s, text-decoration-color .2s; }
 .link:hover { color: var(--text); text-decoration-color: var(--text); }
@@ -171,9 +169,6 @@ figcaption { font-size: 14px; color: var(--muted); padding: 12px 6px 4px; }
 .next h3 { color: var(--saber); font-size: 1.1rem; margin-bottom: 8px; }
 .offclock { font-size: 15px; }
 .skills { display: grid; gap: 28px; align-content: start; }
-.skill-group h3 { font-size: 1.05rem; color: var(--holo); margin-bottom: 12px; }
-.skill-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.skill-group li { font-size: 14px; padding: 6px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
 
 /* Contact */
 .contact { padding-bottom: clamp(80px, 10vw, 120px); text-align: left; }
