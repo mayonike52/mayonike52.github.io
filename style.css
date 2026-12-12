@@ -644,7 +644,7 @@ p, li { text-wrap: pretty; }
 
 /* no frosted glass over the live 3D canvas: the browser re-blurs it every frame, which tanks fps */
 .act, #scalebar.deck, .tag3d, #panel, #scalebar, .quicknav, .chip, .cb-topbar, .std-bar, .modal-backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-.act { background: rgba(28, 34, 53, .9); }
+.act:not(.act-primary) { background: rgba(28, 34, 53, .9); }
 #scalebar.deck { background: rgba(28, 34, 53, .94); }
 .tag3d, .tag3d::after { background: rgba(28, 34, 53, .97); }
 .modal-backdrop { background: rgba(10, 13, 24, .78); }
