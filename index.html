@@ -4,101 +4,86 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sughosh Desai — Robotics & Embedded Systems</title>
-  <meta name="description" content="Sughosh Desai — Nanotechnology Engineering at the University of Waterloo. Robots, embedded systems and TinyML." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='5' y='8' width='22' height='17' rx='5' fill='%23f4ede2' stroke='%232a2f36' stroke-width='2'/><rect x='10' y='13' width='3' height='6' rx='1.5' fill='%2337c3b2'/><rect x='19' y='13' width='3' height='6' rx='1.5' fill='%2337c3b2'/><line x1='16' y1='8' x2='16' y2='3' stroke='%232a2f36' stroke-width='2'/><circle cx='16' cy='3' r='2' fill='%23ff7a3d'/></svg>" />
+  <meta name="description" content="Sughosh Desai, Nanotechnology Engineering at the University of Waterloo. Combat robotics, embedded systems and TinyML, heading toward bio-robotics." />
+  <meta name="theme-color" content="#0E111C" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230E111C'/><circle cx='16' cy='16' r='7' fill='none' stroke='%23F2C29A' stroke-width='2.5'/><circle cx='16' cy='16' r='2.5' fill='%23A8CDEF'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
-  <script type="importmap">
-    { "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-    } }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css" />
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <!-- boot screen -->
-  <div id="boot" aria-hidden="true">
-    <div class="boot-inner">
-      <div class="boot-lines" id="bootLines"></div>
-      <div class="boot-bar"><span id="bootBar"></span></div>
-      <button class="boot-skip" id="bootSkip">skip ›</button>
-    </div>
-  </div>
-
-  <!-- 3D scene -->
-  <div id="scene" aria-label="Interactive 3D starship"></div>
-
-  <!-- HUD: name plate, two actions, one deck strip -->
-  <header class="hud-top">
-    <button class="nameplate" data-go="about" aria-label="About Sughosh">
-      <span class="np-name">Sughosh Desai</span>
-      <span class="np-sub">Nanotechnology Engineering, University of Waterloo</span>
-    </button>
-    <div class="hud-actions">
-      <a class="act act-primary" id="resumeTop" href="resume.pdf" target="_blank" rel="noopener">Resume</a>
-      <button class="act" id="toStandard">Page view</button>
+  <header class="nav" id="nav">
+    <a class="nav-name" href="#top">Sughosh Desai</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#batmobile">Batmobile</a>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <span class="nav-ind" aria-hidden="true"></span>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost btn-sm nav-ship" href="ship.html" data-jump>Board the ship</a>
+      <a class="btn btn-amber btn-sm" href="resume.pdf" target="_blank" rel="noopener">Resume</a>
     </div>
   </header>
 
-  <nav id="scalebar" class="deck" aria-label="Rooms on the ship"></nav>
-  <p class="hud-hint" id="hint" aria-live="polite"></p>
-  <div id="levelTag" hidden></div>
-  <div id="hyperflash" aria-hidden="true"></div>
-  <div id="roomfade" aria-hidden="true"></div>
-  <div id="zoomfx" aria-hidden="true"><div><b id="zoomScale"></b><span id="zoomTitle"></span></div></div>
-
-  <div id="labels" aria-label="Things to explore"></div>
-  <div id="tooltip" role="status"></div>
-  <div id="bubble"></div>
-  <div id="toast"></div>
-
-  <!-- side panel -->
-  <aside id="panel" aria-hidden="true">
-    <button class="panel-back" id="panelClose">← Back</button>
-    <div class="panel-body" id="panelBody"></div>
-  </aside>
-
-  <!-- project modal -->
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="modalClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-      <div class="modal-head">
-        <div class="tags" id="modalTags"></div>
-        <h2 id="modalTitle"></h2>
-        <p id="modalDesc"></p>
+  <main id="main">
+    <section class="hero" id="top">
+      <canvas id="stars" aria-hidden="true"></canvas>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1>Sughosh Desai</h1>
+          <p class="hero-role">I build robots and embedded systems.</p>
+          <p class="hero-lede">Nanotechnology Engineering at the University of Waterloo. Combat robotics on WATBOT, a neural network squeezed onto a 2&nbsp;KB Arduino, and an astromech droid taking shape at home. Heading toward bio-robotics.</p>
+          <div class="hero-actions">
+            <a class="btn btn-amber" href="resume.pdf" target="_blank" rel="noopener">Open resume</a>
+            <a class="btn btn-ghost" href="#batmobile">See the work</a>
+            <a class="btn btn-text" id="heroEmail" href="#contact">Email me</a>
+          </div>
+        </div>
+        <aside class="manifest frame" aria-label="Current status">
+          <p class="manifest-title"><span class="pulse" aria-hidden="true"></span>Ship's manifest</p>
+          <ul id="manifest"></ul>
+        </aside>
       </div>
-      <div class="modal-tabs" id="modalTabs"></div>
-      <div class="modal-content" id="modalContent"></div>
-    </div>
-  </div>
+    </section>
 
-  <!-- combat robotics section -->
-  <section id="combat" aria-hidden="true" aria-label="Combat robotics: Batmobile">
-    <div class="cb-topbar"><div class="cb-stripe"></div><button class="panel-back" id="combatClose">← Back to the ship</button></div>
-    <div class="cb-wrap" id="combatBody"></div>
-  </section>
+    <section class="section" id="batmobile"></section>
+    <section class="section" id="projects"></section>
+    <section class="section" id="experience"></section>
 
-  <!-- lightbox -->
-  <div id="lightbox" role="dialog" aria-label="Image preview"><figure><img id="lightboxImg" alt=""><figcaption id="lightboxCap"></figcaption></figure></div>
+    <section class="ship-band" id="ship">
+      <div class="ship-inner">
+        <div class="ship-copy">
+          <h2>Board the ship</h2>
+          <p>This portfolio also exists as a starship you can walk through in 3D. The cockpit holds my flight log, the workbench my robots and a lightsaber, and the terrarium is where I'm headed next.</p>
+          <a class="btn btn-ghost" href="ship.html" data-jump>Board the ship</a>
+          <p class="ship-note">Takes a few seconds to load. Smoothest on a laptop.</p>
+        </div>
+        <a class="ship-art" href="ship.html" data-jump aria-label="Board the 3D ship">
+          <img src="images/ship/exterior.webp" width="968" height="556" alt="The 3D starship from this portfolio, drifting in a black starfield" decoding="async">
+        </a>
+      </div>
+    </section>
 
-  <!-- standard (non-3D) view -->
-  <main id="standard" aria-hidden="true">
-    <div class="std-bar">
-      <span class="std-logo">SUGHOSH DESAI</span>
-      <nav>
-        <a href="#s-about">About</a><a href="#s-combat">Combat</a><a href="#s-experience">Experience</a><a href="#s-projects">Projects</a><a href="#s-bio">Bio</a><a href="#s-skills">Skills</a><a href="#s-contact">Contact</a>
-        <a href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
-      </nav>
-      <button class="chip chip-accent" id="to3d">◆ Enter the ship</button>
-    </div>
-    <div class="std-wrap" id="stdContent"></div>
+    <section class="section" id="about"></section>
+    <section class="section contact" id="contact"></section>
   </main>
 
-  <noscript><style>#boot{display:none}</style><p style="padding:2rem;font-family:sans-serif">This site needs JavaScript. Email: s55desai@uwaterloo.ca · github.com/mayonike52</p></noscript>
+  <footer class="foot" id="foot"></footer>
 
-  <script type="module" src="js/main.js"></script>
+  <dialog id="lightbox" aria-label="Image preview">
+    <form method="dialog"><button class="lb-close" aria-label="Close preview"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></form>
+    <figure id="lbFig"></figure>
+  </dialog>
+
+  <div id="jump" aria-hidden="true"><canvas id="jumpCanvas"></canvas></div>
+
+  <noscript><p class="noscript">Email: s55desai@uwaterloo.ca. GitHub: github.com/mayonike52. <a href="resume.pdf">Resume (PDF)</a>.</p></noscript>
+  <script type="module" src="js/home.js"></script>
 </body>
 </html>

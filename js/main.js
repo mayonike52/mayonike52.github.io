@@ -282,7 +282,7 @@ function showStandard(on) {
   if (workshop) on ? workshop.pause() : workshop.resume();
   if (!on && !workshop) boot3D();
 }
-$("#toStandard").onclick = () => showStandard(true);
+const ts = $("#toStandard"); if (ts) ts.onclick = () => showStandard(true);
 $("#to3d").onclick = () => showStandard(false);
 std.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#s-"]'); if (!a) return;
@@ -457,8 +457,6 @@ async function boot3D() {
   }
 }
 
-// phones / no WebGL → start in standard view (3D still one tap away on phones)
-const small = window.matchMedia("(max-width: 760px)").matches;
+// the 2D portfolio is index.html; visitors here chose the ship, so boot 3D unless WebGL is missing
 if (!hasWebGL()) { bootEl.remove(); showStandard(true); $("#to3d").style.display = "none"; }
-else if (small) { bootEl.remove(); bootDone = true; showStandard(true); }
 else boot3D();
