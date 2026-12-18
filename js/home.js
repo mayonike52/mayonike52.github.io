@@ -18,8 +18,7 @@ $("#heroEmail").href = `mailto:${PROFILE.email}`;
 const C = COMBAT;
 $("#batmobile").innerHTML = `
   <div class="sec-head">
-    <h2>Batmobile</h2>
-    <p class="sec-sub">Our team's vertical-spinner combat robot. <strong>4th place, semifinalist</strong> at the WATBOTS Combat Robotics Tournament 2026.</p>
+    <h2>Batmobile. <span>Our vertical-spinner combat robot, 4th at WATBOTS 2026.</span></h2>
   </div>
   <div class="bat-grid">
     <figure class="bat-video frame">
@@ -67,7 +66,7 @@ const tile = p => {
   </article>`;
 };
 $("#projects").innerHTML = `
-  <div class="sec-head"><h2>Projects</h2><p class="sec-sub">Things I designed, wired and programmed myself. Hover to preview.</p></div>
+  <div class="sec-head"><h2>Projects. <span>Designed, wired and programmed myself. Hover to preview.</span></h2></div>
   <div class="tiles">${PROJECTS.filter(p => p.status !== "in-progress").concat(PROJECTS.filter(p => p.status === "in-progress")).map(tile).join("")}</div>`;
 document.querySelectorAll(".tile-media video").forEach(v => {
   const t = v.closest(".tile");
@@ -77,7 +76,7 @@ document.querySelectorAll(".tile-media video").forEach(v => {
 
 // ── Experience ──────────────────────────────────────────────
 $("#experience").innerHTML = `
-  <div class="sec-head"><h2>Experience</h2></div>
+  <div class="sec-head"><h2>Experience. <span>Hardware, robotics and teaching.</span></h2></div>
   <ol class="xp">${EXPERIENCE.map(x => `
     <li>
       <p class="xp-date num">${esc(x.dates)}</p>
@@ -92,9 +91,15 @@ $("#experience").innerHTML = `
     <div class="frame edu-card"><h3>Honors</h3><ul class="ticks">${HONORS.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>
   </div>`;
 
+// ── Skills ticker between experience and the ship band ─
+const skillList = SKILLS.flatMap(g => g.items);
+const run = `<ul>${skillList.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+document.getElementById("ship").insertAdjacentHTML("beforebegin",
+  `<div class="ticker" role="region" aria-label="Skills"><div class="ticker-track">${run}<div aria-hidden="true">${run}</div></div></div>`);
+
 // ── About ───────────────────────────────────────────────────
 $("#about").innerHTML = `
-  <div class="sec-head"><h2>About</h2></div>
+  <div class="sec-head"><h2>About. <span>Robotics today, bio-robotics next.</span></h2></div>
   <div class="about-grid">
     <div class="about-copy">
       ${PROFILE.about.map(p => `<p>${esc(p)}</p>`).join("")}
@@ -111,8 +116,7 @@ $("#about").innerHTML = `
 
 // ── Contact + footer ────────────────────────────────────────
 $("#contact").innerHTML = `
-  <h2>Let's build something.</h2>
-  <p class="sec-sub">Reach out about co-op roles, projects, or anything robotics.</p>
+  <h2>Let's build something. <span>Co-op roles, projects, or anything robotics.</span></h2>
   <a class="big-mail" href="mailto:${PROFILE.email}">${esc(PROFILE.email)}</a>
   <div class="contact-row">
     <a class="btn btn-ghost" href="${PROFILE.linkedin}" target="_blank" rel="noopener">${ICON.in}LinkedIn</a>

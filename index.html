@@ -58,7 +58,8 @@
             <div class="comp-log" id="compLog" aria-live="polite"></div>
             <div class="comp-chips" id="compChips"></div>
             <form class="comp-form" id="compForm">
-              <input id="compIn" type="text" autocomplete="off" placeholder="Ask the ship computer, try &quot;skills&quot;" aria-label="Ask the ship computer">
+              <input id="compIn" type="text" autocomplete="off" placeholder="Ask the ship computer, try &quot;skills&quot;" aria-label="Ask the ship computer" aria-keyshortcuts="/">
+              <kbd class="kbd" aria-hidden="true">/</kbd>
               <button type="submit" aria-label="Send"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </form>
           </section>
@@ -73,7 +74,7 @@
     <section class="ship-band" id="ship">
       <div class="ship-inner">
         <div class="ship-copy">
-          <h2>Board the ship</h2>
+          <h2>Board the ship. <span>The same portfolio, as a 3D starship.</span></h2>
           <p>This portfolio also exists as a starship you can walk through in 3D. The cockpit holds my flight log, the workbench my robots and a lightsaber, and the terrarium is where I'm headed next.</p>
           <a class="btn btn-ghost" href="ship.html" data-jump>Board the ship</a>
           <p class="ship-note">Takes a few seconds to load. Smoothest on a laptop.</p>

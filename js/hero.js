@@ -109,3 +109,9 @@ chips.innerHTML = ANSWERS.filter(x => x.chip).map(x => `<button type="button">${
 chips.addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
 form.addEventListener("submit", e => { e.preventDefault(); const q = input.value.trim(); if (q) { ask(q); input.value = ""; } });
 say("", `Ship computer online. Ask about co-op, Batmobile, projects or skills.`);
+
+// "/" jumps to the ship computer from anywhere, like a command palette
+addEventListener("keydown", e => {
+  if (e.key !== "/" || e.metaKey || e.ctrlKey || /input|textarea|select/i.test(document.activeElement?.tagName)) return;
+  e.preventDefault(); input.focus({ preventScroll: true }); input.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+});

@@ -278,3 +278,7 @@ Requested by the user ("cursor glow", "a lightsaber igniting as you scroll"), so
 - **Ship computer:** console under the hologram with prompt chips and a text box; answers come from keyword matching over js/data.js and it says plainly that it is not an AI.
 - **Project tiles:** three-up tiles; videos preview on hover and open in the lightbox player on click. Work in progress gets a saber-striped placeholder.
 - The saber sits 72px outside the content column; under 1240px it becomes the top-edge blade.
+- **Pill nav:** floating rounded nav (1100px, shrinks to 980px and gains a hull fill once scrolled).
+- **Two-tone headings:** bold one-word statement, then a muted continuation at half size on its own line (#8790AA); replaces separate subtitle paragraphs.
+- **Skills ticker:** display-size skill names scroll slowly between Experience and the ship band, separated by saber dots; pauses on hover, static wrap under reduced motion.
+- **Shortcut:** "/" focuses the ship computer from anywhere, with a kbd hint in its field.
