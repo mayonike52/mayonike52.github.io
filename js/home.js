@@ -159,6 +159,9 @@ function size() {
     c: Math.random() < .08 ? "242,194,154" : Math.random() < .12 ? "226,160,184" : "220,230,250" }));
 }
 size(); addEventListener("resize", size);
+let mx = -1e4, my = -1e4; // stars lean toward and brighten around the cursor
+cv.parentElement.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+cv.parentElement.addEventListener("pointerleave", () => { mx = my = -1e4; });
 new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; if (heroVisible) requestAnimationFrame(draw); }).observe(cv);
 const INTRO = reduce ? 0 : 1500;
 function draw(now) {
@@ -168,8 +171,10 @@ function draw(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   const cx = W * 0.62, cy = H * 0.45, R = Math.max(W, H);
   for (const s of stars) {
-    const px = cx + s.x * R * s.z * 1.2, py = cy + s.y * R * s.z * 1.2 - drift * s.z;
-    const a = (0.35 + 0.65 * s.z) * (0.75 + 0.25 * Math.sin(now / 900 + s.tw));
+    const lean = mx > -1e3 && !reduce ? 0.035 * s.z : 0;
+    const px = cx + s.x * R * s.z * 1.2 + (mx - W / 2) * lean, py = cy + s.y * R * s.z * 1.2 - drift * s.z + (my - H / 2) * lean;
+    const near = Math.max(0, 1 - Math.hypot(px - mx, py - my) / 170);
+    const a = Math.min(1, (0.35 + 0.65 * s.z) * (0.75 + 0.25 * Math.sin(now / 900 + s.tw)) * (1 + near * 2));
     if (streak > 0.01) {
       ctx.strokeStyle = `rgba(${s.c},${a})`; ctx.lineWidth = s.z * 1.4;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - (px - cx) * streak, py - (py - cy) * streak); ctx.stroke();

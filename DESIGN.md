@@ -262,3 +262,15 @@ The hero canvas starfield streaks in on load and drifts with scroll; links into 
 - **Don't** use neutral grey borders; hairlines are always holo-tinted.
 - **Don't** add corner ticks to anything that is not a console frame.
 - **Don't** introduce a fourth accent color.
+
+## Interaction layer (js/fx.js)
+
+Requested by the user ("cursor glow", "a lightsaber igniting as you scroll"), so these glows are deliberate, not decoration drift.
+
+- **Lightsaber scroll gauge:** saber-pink blade (core #FFF5F9, glow layers of --saber) grows from a steel hilt in the left gutter as scroll progress rises; ignites with a flash once, then hums. Under 980px it becomes a 3px blade across the top edge, no hilt.
+- **Cursor glow:** 640px holo/saber radial light that trails the pointer (screen blend, fine pointers only).
+- **Spotlight panels:** console frames light their fill and border under the cursor; thumbnails, ledger rows and experience rows get a faint spotlight.
+- **Tilt and magnet:** media frames tilt up to 3deg; large buttons drift toward the cursor.
+- **Scroll reveals:** headings wipe in left to right; content rises 36px (CSS scroll-driven animations, skipped where unsupported).
+- **Smooth scroll:** Lenis 1.1.13 from jsdelivr, progressive; page works without it.
+- Reduced motion turns off tilt, magnet, decode, reveals and smooth scroll; the saber still tracks progress without easing.
