@@ -282,3 +282,4 @@ Requested by the user ("cursor glow", "a lightsaber igniting as you scroll"), so
 - **Two-tone headings:** bold one-word statement, then a muted continuation at half size on its own line (#8790AA); replaces separate subtitle paragraphs.
 - **Skills ticker:** display-size skill names scroll slowly between Experience and the ship band, separated by saber dots; pauses on hover, static wrap under reduced motion.
 - **Shortcut:** "/" focuses the ship computer from anywhere, with a kbd hint in its field.
+- **Projects first (user feedback):** Projects is the first section after the hero; Batmobile is its featured project card, then the tiles. Hero is name, role line and two actions only (resume, see projects); separate fact lists and filler subtitles were removed as clutter.

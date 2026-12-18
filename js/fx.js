@@ -49,7 +49,7 @@ kick();
 
 // ── Pointer: glow, panel spotlight + tilt, magnetic buttons ─
 if (fine) {
-  const panels = () => document.querySelectorAll(".frame, .shot, .tile, .ledger div, .xp > li");
+  const panels = () => document.querySelectorAll(".frame, .shot, .tile, .feature, .ledger div, .xp > li");
   const tilters = ".bat-video, .tile, .ship-art";
   let magnet = null;
   addEventListener("pointermove", e => {

@@ -356,3 +356,13 @@ html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto
 @media (max-width: 980px) { .nav { padding-left: 16px; } }
 @media (hover: none) { .kbd { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ticker-track { flex-wrap: wrap; width: auto; } .ticker-track > div { display: none; } .ticker ul { flex-wrap: wrap; justify-content: center; row-gap: 12px; } }
+
+/* ── Projects first: Batmobile as the featured project ───── */
+.feature { margin-bottom: 18px; padding: clamp(18px, 2.5vw, 28px); border: 1px solid var(--line); border-radius: 18px;
+  background: radial-gradient(500px circle at var(--x, -999px) var(--y, -999px), rgba(168, 205, 239, .06), transparent 45%), var(--hull); }
+.feature-head { display: grid; gap: 8px; margin-bottom: 20px; }
+.feature-head h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.feature .bat-grid { align-items: center; }
+.feature .ticks li { color: var(--text); }
+.hero-actions { margin-top: 30px; }
+#projects { padding-top: clamp(40px, 5vw, 64px); }

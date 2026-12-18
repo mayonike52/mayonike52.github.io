@@ -12,38 +12,32 @@ const ICON = {
   doc: `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>`
 };
 
-$("#heroEmail").href = `mailto:${PROFILE.email}`;
 
-// ── Batmobile ───────────────────────────────────────────────
+// ── Batmobile: the featured project ─────────────────────────
 const C = COMBAT;
-$("#batmobile").innerHTML = `
-  <div class="sec-head">
-    <h2>Batmobile. <span>Our vertical-spinner combat robot, 4th at WATBOTS 2026.</span></h2>
-  </div>
-  <div class="bat-grid">
-    <figure class="bat-video frame">
-      <video controls playsinline preload="none" poster="${esc(C.video.poster)}" src="${esc(C.video.src)}"></video>
-      <figcaption>${esc(C.video.title)}. ${esc(C.video.caption)}</figcaption>
-    </figure>
-    <div class="bat-side">
-      <p class="bat-role">${esc(C.role)}, ${esc(C.team)}<span>${esc(C.dates)}</span></p>
-      <ul class="ticks">${C.contributions.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-      <dl class="specs">
-        <div><dt>Weapon</dt><dd>Vertical spinner</dd></div>
-        <div><dt>My part</dt><dd>Weapon and mount design</dd></div>
-        <div><dt>Mass cut</dt><dd class="num">1.21 g</dd></div>
-        <div><dt>Floor clearance</dt><dd class="num">1 cm</dd></div>
-      </dl>
+const feature = `
+  <article class="feature" id="batmobile">
+    <div class="feature-head">
+      <p class="status s-done">4th place, WATBOTS 2026 <span class="stack">Weapon and mount design, ${esc(C.team)}</span></p>
+      <h3>Batmobile</h3>
+      <p class="tile-desc">Vertical-spinner combat robot.</p>
     </div>
-  </div>
-  <div class="bat-shots">
-    <button class="shot" data-src="${esc(C.photo)}" data-cap="Batmobile, ready for the arena">
-      <img src="${esc(C.photo)}" alt="Batmobile, a black vertical-spinner combat robot with forks" loading="lazy"><span>The robot</span>
-    </button>
-    ${C.gallery.map(g => `<button class="shot" data-src="${esc(g.src)}" data-cap="${esc(g.title)}. ${esc(g.caption)}">
-      <img src="${esc(g.src)}" alt="${esc(g.title)} in SOLIDWORKS" loading="lazy"><span>${esc(g.title)}</span>
-    </button>`).join("")}
-  </div>`;
+    <div class="bat-grid">
+      <figure class="bat-video frame">
+        <video controls playsinline preload="none" poster="${esc(C.video.poster)}" src="${esc(C.video.src)}"></video>
+        <figcaption>${esc(C.video.caption)}</figcaption>
+      </figure>
+      <ul class="ticks">${C.contributions.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    </div>
+    <div class="bat-shots">
+      <button class="shot" data-src="${esc(C.photo)}" data-cap="Batmobile">
+        <img src="${esc(C.photo)}" alt="Batmobile, a black vertical-spinner combat robot with forks" loading="lazy"><span>The robot</span>
+      </button>
+      ${C.gallery.map(g => `<button class="shot" data-src="${esc(g.src)}" data-cap="${esc(g.title)}. ${esc(g.caption)}">
+        <img src="${esc(g.src)}" alt="${esc(g.title)} in SOLIDWORKS" loading="lazy"><span>${esc(g.title)}</span>
+      </button>`).join("")}
+    </div>
+  </article>`;
 
 // ── Projects: tiles; video previews play on hover, click opens the full player ─
 const tile = p => {
@@ -66,7 +60,8 @@ const tile = p => {
   </article>`;
 };
 $("#projects").innerHTML = `
-  <div class="sec-head"><h2>Projects. <span>Designed, wired and programmed myself. Hover to preview.</span></h2></div>
+  <div class="sec-head"><h2>Projects.</h2></div>
+  ${feature}
   <div class="tiles">${PROJECTS.filter(p => p.status !== "in-progress").concat(PROJECTS.filter(p => p.status === "in-progress")).map(tile).join("")}</div>`;
 document.querySelectorAll(".tile-media video").forEach(v => {
   const t = v.closest(".tile");
@@ -76,7 +71,7 @@ document.querySelectorAll(".tile-media video").forEach(v => {
 
 // ── Experience ──────────────────────────────────────────────
 $("#experience").innerHTML = `
-  <div class="sec-head"><h2>Experience. <span>Hardware, robotics and teaching.</span></h2></div>
+  <div class="sec-head"><h2>Experience.</h2></div>
   <ol class="xp">${EXPERIENCE.map(x => `
     <li>
       <p class="xp-date num">${esc(x.dates)}</p>
@@ -99,7 +94,7 @@ document.getElementById("ship").insertAdjacentHTML("beforebegin",
 
 // ── About ───────────────────────────────────────────────────
 $("#about").innerHTML = `
-  <div class="sec-head"><h2>About. <span>Robotics today, bio-robotics next.</span></h2></div>
+  <div class="sec-head"><h2>About.</h2></div>
   <div class="about-grid">
     <div class="about-copy">
       ${PROFILE.about.map(p => `<p>${esc(p)}</p>`).join("")}
@@ -107,7 +102,6 @@ $("#about").innerHTML = `
         <h3>Where I'm headed</h3>
         <p>Long-term, I want to work where robotics meets biology, built on the hardware, embedded and mechanical skills I'm developing now. Nanotechnology is the scale where machines and living systems start to overlap.</p>
       </div>
-      <p class="offclock">Off the clock: guitar and the gym.</p>
     </div>
     <dl class="skills ledger">${SKILLS.map(s => `
       <div><dt>${esc(s.group)}</dt><dd>${s.items.map(esc).join(", ")}</dd></div>`).join("")}
@@ -148,7 +142,7 @@ function moveInd(a) {
 const io = new IntersectionObserver(en => {
   en.forEach(x => { if (x.isIntersecting) moveInd(links.find(l => l.hash === "#" + x.target.id)); });
 }, { rootMargin: "-45% 0px -50% 0px" });
-["top", "batmobile", "projects", "experience", "ship", "about", "contact"].forEach(id => io.observe(document.getElementById(id)));
+["top", "projects", "experience", "ship", "about", "contact"].forEach(id => io.observe(document.getElementById(id)));
 
 // ── Starfield: drops out of hyperspace on load, drifts with scroll ─
 const cv = $("#stars"), ctx = cv.getContext("2d");
