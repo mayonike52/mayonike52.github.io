@@ -12,15 +12,6 @@ const ICON = {
   doc: `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>`
 };
 
-// ── Manifest (hero) ─────────────────────────────────────────
-const MANIFEST = [
-  ["Now", `Design Team Engineer on WATBOT. Batmobile finished 4th at WATBOTS 2026.`, "#batmobile", ""],
-  ["Building", `An R2-style astromech droid. Frame and dome underway.`, "#projects", "wip"],
-  ["Studying", `${EDUCATION.degree}, ${EDUCATION.school}, ${EDUCATION.dates.replace("Sept. ", "").replace("Apr. ", "")}.`, "#experience", ""],
-  ["Next", `Bio-robotics, by way of nanotech.`, "#about", "next"]
-];
-$("#manifest").innerHTML = MANIFEST.map(([k, v, href, cls]) =>
-  `<li><a href="${href}" class="${cls}"><span class="mk">${k}</span><span class="mv">${esc(v)}</span></a></li>`).join("");
 $("#heroEmail").href = `mailto:${PROFILE.email}`;
 
 // ── Batmobile ───────────────────────────────────────────────
@@ -55,30 +46,34 @@ $("#batmobile").innerHTML = `
     </button>`).join("")}
   </div>`;
 
-// ── Projects ────────────────────────────────────────────────
-const proj = p => {
+// ── Projects: tiles; video previews play on hover, click opens the full player ─
+const tile = p => {
   const wip = p.status === "in-progress";
   const links = [
-    p.github && `<a class="link" href="${esc(p.github)}" target="_blank" rel="noopener">Code on GitHub${ext}</a>`,
+    p.github && `<a class="link" href="${esc(p.github)}" target="_blank" rel="noopener">Code${ext}</a>`,
     ...p.schematics.map(s => `<button class="link" data-src="${esc(s)}" data-cap="${esc(p.schematicCaption || p.title)}">Wiring diagram</button>`)
   ].filter(Boolean).join("");
-  return `<article class="proj${wip ? " proj-wip" : ""}">
-    ${p.video ? `<figure class="proj-media frame"><video controls muted playsinline preload="metadata" src="${esc(p.video)}#t=0.5"></video>${p.videoCaption ? `<figcaption>${esc(p.videoCaption)}</figcaption>` : ""}</figure>` : ""}
-    <div class="proj-text">
+  return `<article class="tile${wip ? " tile-wip" : ""}">
+    ${p.video
+      ? `<button class="tile-media" data-video="${esc(p.video)}" data-cap="${esc(p.title)}${p.videoCaption ? ". " + esc(p.videoCaption) : ""}" aria-label="Play ${esc(p.title)} video">
+           <video muted loop playsinline preload="metadata" src="${esc(p.video)}#t=0.5" tabindex="-1"></video><span class="play">Play video</span></button>`
+      : `<div class="tile-media tile-blank" aria-hidden="true"><span>Build log incoming</span></div>`}
+    <div class="tile-body">
+      <p class="status ${wip ? "s-wip" : "s-done"}">${wip ? "In progress" : "Complete"} <span class="stack">${p.tags.map(esc).join(", ")}</span></p>
       <h3>${esc(p.title)}</h3>
-      <p>${esc(p.desc)}</p>
-      <dl class="ledger">
-        <div><dt>Status</dt><dd><span class="status ${wip ? "s-wip" : "s-done"}">${wip ? "In progress" : "Complete"}</span></dd></div>
-        <div><dt>Stack</dt><dd>${p.tags.map(esc).join(", ")}</dd></div>
-        <div><dt>Files</dt><dd>${links || `<span class="muted">None yet</span>`}</dd></div>
-      </dl>
+      <p class="tile-desc">${esc(p.desc)}</p>
+      ${links ? `<div class="proj-links">${links}</div>` : ""}
     </div>
   </article>`;
 };
-const done = PROJECTS.filter(p => p.status !== "in-progress"), wip = PROJECTS.filter(p => p.status === "in-progress");
 $("#projects").innerHTML = `
-  <div class="sec-head"><h2>Projects</h2><p class="sec-sub">Things I designed, wired and programmed myself.</p></div>
-  <div class="proj-list">${done.map(proj).join("")}${wip.map(proj).join("")}</div>`;
+  <div class="sec-head"><h2>Projects</h2><p class="sec-sub">Things I designed, wired and programmed myself. Hover to preview.</p></div>
+  <div class="tiles">${PROJECTS.filter(p => p.status !== "in-progress").concat(PROJECTS.filter(p => p.status === "in-progress")).map(tile).join("")}</div>`;
+document.querySelectorAll(".tile-media video").forEach(v => {
+  const t = v.closest(".tile");
+  t.addEventListener("pointerenter", () => { if (!reduce) v.play().catch(() => {}); });
+  t.addEventListener("pointerleave", () => v.pause());
+});
 
 // ── Experience ──────────────────────────────────────────────
 $("#experience").innerHTML = `
@@ -129,11 +124,14 @@ $("#foot").innerHTML = `<p>Sughosh Desai, ${new Date().getFullYear()}.</p><p>3D 
 // ── Lightbox ────────────────────────────────────────────────
 const lb = $("#lightbox");
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-src]"); if (!b) return;
-  $("#lbFig").innerHTML = `<img src="${esc(b.dataset.src)}" alt="${esc(b.dataset.cap)}"><figcaption>${esc(b.dataset.cap)}</figcaption>`;
+  const b = e.target.closest("[data-src], [data-video]"); if (!b) return;
+  $("#lbFig").innerHTML = (b.dataset.video
+    ? `<video src="${esc(b.dataset.video)}" controls autoplay playsinline></video>`
+    : `<img src="${esc(b.dataset.src)}" alt="${esc(b.dataset.cap)}">`) + `<figcaption>${esc(b.dataset.cap)}</figcaption>`;
   lb.showModal();
 });
 lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+lb.addEventListener("close", () => { $("#lbFig").innerHTML = ""; }); // stop video audio
 
 // ── Nav: scrolled state + sliding indicator on the section in view ─
 const nav = $("#nav"), ind = $(".nav-ind"), links = [...document.querySelectorAll(".nav-links a")];

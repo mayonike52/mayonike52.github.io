@@ -1,4 +1,4 @@
-// Interaction layer for the 2D page: cursor glow, panel spotlight + tilt, magnetic buttons,
+// Interaction layer for the 2D page: dot-grid cursor light, panel spotlight + tilt, magnetic buttons,
 // a lightsaber that ignites with scroll, heading decode, and smooth scrolling.
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -23,9 +23,9 @@ saber.innerHTML = `
 document.body.appendChild(saber);
 
 // ── State driven by one rAF loop that sleeps once everything settles ─
-const mouse = { x: innerWidth / 2, y: innerHeight / 3, gx: innerWidth / 2, gy: innerHeight / 3, in: false };
+const mouse = { in: false };
 let p = 0, pTarget = 0, lit = false, running = false;
-const glow = fine ? Object.assign(document.createElement("div"), { id: "glow" }) : null;
+const glow = fine ? Object.assign(document.createElement("div"), { id: "dots" }) : null; // dot grid lit only around the cursor
 if (glow) { glow.setAttribute("aria-hidden", "true"); document.body.appendChild(glow); }
 
 const progress = () => { const max = root.scrollHeight - innerHeight; return max > 0 ? Math.min(1, scrollY / max) : 0; };
@@ -41,11 +41,6 @@ function tick() {
   const on = pTarget > 0.004;
   if (on !== lit) { lit = on; saber.classList.toggle("lit", on); if (on && !reduce) { saber.classList.remove("ignite"); void saber.offsetWidth; saber.classList.add("ignite"); } }
 
-  if (glow) {
-    mouse.gx = lerp(mouse.gx, mouse.x, reduce ? 1 : 0.16); mouse.gy = lerp(mouse.gy, mouse.y, reduce ? 1 : 0.16);
-    if (Math.abs(mouse.gx - mouse.x) + Math.abs(mouse.gy - mouse.y) > 0.5) busy = true;
-    glow.style.transform = `translate3d(${mouse.gx}px, ${mouse.gy}px, 0)`;
-  }
   running = busy; if (busy) requestAnimationFrame(tick);
 }
 addEventListener("scroll", kick, { passive: true });
@@ -54,11 +49,10 @@ kick();
 
 // ── Pointer: glow, panel spotlight + tilt, magnetic buttons ─
 if (fine) {
-  const panels = () => document.querySelectorAll(".frame, .shot, .ledger div, .xp > li");
-  const tilters = ".bat-video, .proj-media, .ship-art";
+  const panels = () => document.querySelectorAll(".frame, .shot, .tile, .ledger div, .xp > li");
+  const tilters = ".bat-video, .tile, .ship-art";
   let magnet = null;
   addEventListener("pointermove", e => {
-    mouse.x = e.clientX; mouse.y = e.clientY;
     if (!mouse.in) { mouse.in = true; glow.classList.add("on"); }
     root.style.setProperty("--mx", e.clientX + "px"); root.style.setProperty("--my", e.clientY + "px");
     for (const el of panels()) {

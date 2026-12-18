@@ -38,17 +38,31 @@
         <div class="hero-copy">
           <h1>Sughosh Desai</h1>
           <p class="hero-role">I build robots and embedded systems.</p>
-          <p class="hero-lede">Nanotechnology Engineering at the University of Waterloo. Combat robotics on WATBOT, a neural network squeezed onto a 2&nbsp;KB Arduino, and an astromech droid taking shape at home. Heading toward bio-robotics.</p>
+          <ul class="facts">
+            <li><a href="#experience">Nanotechnology Engineering at <b>Waterloo</b>, on the President's Scholarship</a></li>
+            <li><a href="#batmobile">Design Team Engineer at <b>WATBOT</b>. Our robot Batmobile placed <b>4th</b> at WATBOTS 2026</a></li>
+            <li><a href="#experience">Hardware test co-op at <b>Microart</b>: 30 to 50 boards validated a day</a></li>
+            <li><a href="#projects">Building an <b>R2 astromech</b> at home. Next stop: bio-robotics</a></li>
+          </ul>
           <div class="hero-actions">
             <a class="btn btn-amber" href="resume.pdf" target="_blank" rel="noopener">Open resume</a>
-            <a class="btn btn-ghost" href="#batmobile">See the work</a>
-            <a class="btn btn-text" id="heroEmail" href="#contact">Email me</a>
+            <a class="btn btn-ghost" id="heroEmail" href="#contact">Email me</a>
           </div>
         </div>
-        <aside class="manifest frame" aria-label="Current status">
-          <p class="manifest-title"><span class="pulse" aria-hidden="true"></span>Ship's manifest</p>
-          <ul id="manifest"></ul>
-        </aside>
+        <div class="holo-wrap">
+          <div class="holo-stage">
+            <canvas id="holo" role="img" aria-label="Hologram of Sughosh's 3D starship, drawn in text characters"></canvas>
+            <div class="holo-beam" aria-hidden="true"></div>
+          </div>
+          <section class="comp frame" aria-label="Ship computer">
+            <div class="comp-log" id="compLog" aria-live="polite"></div>
+            <div class="comp-chips" id="compChips"></div>
+            <form class="comp-form" id="compForm">
+              <input id="compIn" type="text" autocomplete="off" placeholder="Ask the ship computer, try &quot;skills&quot;" aria-label="Ask the ship computer">
+              <button type="submit" aria-label="Send"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </form>
+          </section>
+        </div>
       </div>
     </section>
 
@@ -85,6 +99,7 @@
 
   <noscript><p class="noscript">Email: s55desai@uwaterloo.ca. GitHub: github.com/mayonike52. <a href="resume.pdf">Resume (PDF)</a>.</p></noscript>
   <script type="module" src="js/home.js"></script>
+  <script type="module" src="js/hero.js"></script>
   <script type="module" src="js/fx.js"></script>
 </body>
 </html>
