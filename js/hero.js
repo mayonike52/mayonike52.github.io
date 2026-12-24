@@ -1,8 +1,6 @@
-// Hero: an ASCII hologram of the ship, and the ship computer (keyword answers from data.js, not an AI).
-import { PROFILE, PROJECTS, SKILLS, COMBAT, EXPERIENCE, EDUCATION, HONORS } from "./data.js";
+// Hero: an ASCII hologram of the ship.
 
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ── Hologram ────────────────────────────────────────────────
@@ -65,54 +63,3 @@ function draw(now) {
     ctx.fillText(ch, px, py);
   }
 }
-
-// ── Ship computer ───────────────────────────────────────────
-const log = $("#compLog"), chips = $("#compChips"), form = $("#compForm"), input = $("#compIn");
-const link = (href, label, ext) => `<a href="${href}"${ext ? ' target="_blank" rel="noopener"' : ""}>${label}</a>`;
-const resume = link(PROFILE.resume, "open the resume", true), mail = link(`mailto:${PROFILE.email}`, PROFILE.email);
-const done = PROJECTS.filter(p => p.status !== "in-progress").map(p => p.title);
-const r2 = PROJECTS.find(p => p.id === "r2");
-
-const ANSWERS = [
-  { k: /co-?op|intern|hire|hiring|job|available|recruit|looking/, chip: "Looking for co-op?",
-    a: `Yes. Sughosh is open to robotics, embedded systems and hardware co-op roles. Fastest route: email ${mail} or ${resume}.` },
-  { k: /batmobile|combat|battle|watbot|fight|spinner/, chip: "Show me Batmobile",
-    a: `${COMBAT.robot} is WATBOT's vertical-spinner combat robot. It placed 4th (semifinalist) at WATBOTS 2026. Sughosh redesigned the spinner in SOLIDWORKS, cutting 1.21 g to centre its mass. ${link("#batmobile", "Watch the fight")}.` },
-  { k: /build|r2|astromech|droid|now|current/, chip: "What's he building now?",
-    a: `${esc(r2 ? r2.desc : "An R2-style astromech droid.")} ${link("#projects", "See projects")}.` },
-  { k: /resume|cv/, chip: "Resume",
-    a: `Here you go: ${resume}. It's a one-page PDF.` },
-  { k: /\barm|kinematic|ik\b|mujoco|simulat/, a: `The inverse kinematics arm is a Python and MuJoCo simulation of the arm on his trash robot. It solved all 10,000 random reachable targets above the floor. ${link("#projects", "See the project")}.` },
-  { k: /project|tinyml|neural|arduino|trash/, a: `Finished projects: ${done.map(esc).join(", ")}. Each has code on GitHub. ${link("#projects", "Jump to projects")}.` },
-  { k: /skill|stack|language|python|cad|solidworks|pcb|tool/, a: SKILLS.map(s => `<b>${esc(s.group)}:</b> ${s.items.map(esc).join(", ")}`).join("<br>") },
-  { k: /experience|work|microart|kumon|history/, a: EXPERIENCE.map(x => `${esc(x.role)}, ${esc(x.org)} (${esc(x.dates)})`).join("<br>") + `<br>${link("#experience", "Full experience")}.` },
-  { k: /school|waterloo|study|degree|nano|education|scholarship|honou?r|award/, a: `${esc(EDUCATION.degree)}, ${esc(EDUCATION.school)}, ${esc(EDUCATION.dates)}.<br>${HONORS.map(esc).join("<br>")}` },
-  { k: /bio|future|next|goal/, a: `Long-term: robotics meets biology. Nanotech is the bridge. ${link("#about", "More")}.` },
-  { k: /contact|email|reach|linkedin|github|talk/, chip: "Contact", a: `Email ${mail}, or find him on ${link(PROFILE.linkedin, "LinkedIn", true)} and ${link(PROFILE.github, "GitHub", true)}.` },
-  { k: /^(hi|hey|hello|yo|sup)\b/, a: `Hello. I'm the ship computer. Ask me about co-op, Batmobile, projects, skills or the resume.` },
-  { k: /ship|3d|falcon|board/, a: `There's a full 3D version of this portfolio: ${link("ship.html", "board the ship")}.` }
-];
-const FALLBACK = `I'm a ship computer, not an AI, so I only know a few things. Try: co-op, Batmobile, projects, skills, resume or contact.`;
-
-let typing = null;
-function say(q, html) {
-  if (q) log.insertAdjacentHTML("beforeend", `<p class="q">${esc(q)}</p>`);
-  const p = document.createElement("p"); p.className = "a"; log.appendChild(p);
-  while (log.children.length > 4) log.firstElementChild.remove();
-  clearInterval(typing);
-  if (reduce) { p.innerHTML = html; return; }
-  // type the plain text, then swap in the real markup with links
-  const tmp = document.createElement("div"); tmp.innerHTML = html; const text = tmp.textContent; let i = 0;
-  typing = setInterval(() => { i += 3; p.textContent = text.slice(0, i); log.scrollTop = log.scrollHeight; if (i >= text.length) { clearInterval(typing); p.innerHTML = html; } }, 16);
-}
-function ask(q) { const hit = ANSWERS.find(x => x.k.test(q.toLowerCase())); say(q, hit ? hit.a : FALLBACK); }
-chips.innerHTML = ANSWERS.filter(x => x.chip).map(x => `<button type="button">${x.chip}</button>`).join("");
-chips.addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
-form.addEventListener("submit", e => { e.preventDefault(); const q = input.value.trim(); if (q) { ask(q); input.value = ""; } });
-say("", `Ship computer online. Ask about co-op, Batmobile, projects or skills.`);
-
-// "/" jumps to the ship computer from anywhere, like a command palette
-addEventListener("keydown", e => {
-  if (e.key !== "/" || e.metaKey || e.ctrlKey || /input|textarea|select/i.test(document.activeElement?.tagName)) return;
-  e.preventDefault(); input.focus({ preventScroll: true }); input.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-});
