@@ -43,8 +43,8 @@ export const PROJECTS = [
       { src: "images/ik-arm/two_solutions.webp", label: "IK solutions", caption: "Two inverse kinematics solutions (elbow up and elbow down) for the target (10, 10)." },
       { src: "images/ik-arm/sweep.webp", label: "Path sweep", caption: "10,000 targets solved; outcomes of 3,000 straight-line paths." }
     ],
-    video: "",
-    videoCaption: "",
+    video: "videos/ik-arm.mp4",
+    videoCaption: "Pick and place running in MuJoCo.",
     schematics: [],
     schematicCaption: "",
     github: "https://github.com/mayonike52/inverse_kinematics_robotic_arm",
