@@ -79,9 +79,9 @@ export const PROJECTS = [
 ];
 
 export const SKILLS = [
-  { group: "Languages & Software", items: ["Embedded C / Arduino", "Python", "Pandas", "NumPy", "OpenCV", "MediaPipe"] },
-  { group: "CAD",                  items: ["SOLIDWORKS"] },
-  { group: "Hardware & Electrical", items: ["PCB Assembly & Testing", "Circuit Debugging", "Sensor Integration", "Microcontrollers", "Soldering"] }
+  { group: "Languages & Software", items: ["Python", "NumPy", "Pandas", "Matplotlib", "C++", "Embedded C", "Git", "pytest", "OpenCV", "MediaPipe", "MuJoCo"] },
+  { group: "CAD & Prototyping",    items: ["SOLIDWORKS", "3D Printing"] },
+  { group: "Hardware & Electrical", items: ["PCB Assembly & Testing", "Soldering", "Circuit Debugging", "UART", "Ultrasonic & Analog Sensor Integration", "Microcontrollers (Arduino)"] }
 ];
 
 // ── Combat robotics section ──────────────────────────────────
@@ -124,6 +124,14 @@ export const EXPERIENCE = [
     points: [
       "Iterated on 3 designs of the weapon and motor-shaft mounts so the mount contacts the floor for added traction and stability while keeping a 1 cm clearance from the weapon tip to the ground.",
       "Redesigned the vertical spinner's geometry in SOLIDWORKS, reducing mass by 1.21 g to balance the centre of mass at (0, 0, 0) without impacting durability."
+    ]
+  },
+  {
+    org: "Engineers Without Borders UW", role: "Design Team Member", place: "Waterloo, ON", dates: "Oct. 2026 – Present",
+    tag: "Engineering for development",
+    points: [
+      "Contributed to the team's electrical load analysis for a migrant learning centre in Mae Sot, Thailand, estimating standing fan energy use from rated power and daily operating hours.",
+      "Researched Help Without Frontiers and co-built an iceberg model and systems map of local migrant education."
     ]
   },
   {
