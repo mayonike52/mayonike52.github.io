@@ -299,8 +299,8 @@ html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto
   background: radial-gradient(380px circle at var(--x, -999px) var(--y, -999px), rgba(168, 205, 239, .08), transparent 45%), var(--hull); }
 .tile:hover { border-color: var(--line-2); }
 .tile-media { position: relative; display: block; padding: 0; border: 0; background: var(--void); cursor: pointer; aspect-ratio: 16 / 10; overflow: hidden; }
-.tile-media video { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), filter .5s; filter: saturate(.85) brightness(.85); }
-.tile:hover .tile-media video { transform: scale(1.04); filter: none; }
+.tile-media video, .tile-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), filter .5s; filter: saturate(.85) brightness(.85); }
+.tile:hover .tile-media video, .tile:hover .tile-media img { transform: scale(1.04); filter: none; }
 .play { position: absolute; left: 12px; bottom: 12px; font: 600 13px/1 var(--display); color: var(--text); background: rgba(14, 17, 28, .88); padding: 8px 11px; border-radius: 6px; transition: background-color .2s; }
 .tile:hover .play { background: var(--amber); color: #1A1420; }
 .tile-blank { display: grid; place-items: center; cursor: default; background:

@@ -222,12 +222,14 @@ function openProject(id) {
   $("#modalTags").innerHTML = statusHTML(p) + tagsHTML(p.tags);
   const tabs = [];
   if (p.video) tabs.push(["video", "Video"]);
+  if (p.image) tabs.push(["images", "Images"]);
   if (p.schematics.length) tabs.push(["schematics", "Schematics"]);
   tabs.push(["links", "Code and links"]);
   $("#modalTabs").innerHTML = tabs.map(([k, l], i) => `<button class="${i === 0 ? "active" : ""}" data-tab="${k}">${l}</button>`).join("");
   const render = k => {
     const c = $("#modalContent");
     if (k === "video") c.innerHTML = `<div class="media"><video controls playsinline preload="metadata" src="${esc(p.video)}"></video></div>${p.videoCaption ? `<p class="caption">${esc(p.videoCaption)}</p>` : ""}`;
+    else if (k === "images") c.innerHTML = [{ src: p.image, caption: p.imageCaption }, ...(p.gallery || [])].map(g => `<div class="media"><img src="${esc(g.src)}" alt="${esc(g.caption || p.title)}" loading="lazy"></div>${g.caption ? `<p class="caption">${esc(g.caption)}</p>` : ""}`).join("");
     else if (k === "schematics") c.innerHTML = p.schematics.map(s => `<div class="media"><img src="${esc(s)}" alt="${esc(p.title)} schematic" loading="lazy"></div>`).join("") + (p.schematicCaption ? `<p class="caption">${esc(p.schematicCaption)}</p>` : "");
     else {
       const links = [...(p.github ? [{ label: "GitHub repository", url: p.github }] : []), ...p.links];

@@ -32,6 +32,25 @@ export const PROJECTS = [
     links: []
   },
   {
+    id: "ik-arm",
+    title: "Inverse Kinematics Robotic Arm",
+    status: "complete",
+    tags: ["Python", "NumPy", "MuJoCo", "Matplotlib", "pytest"],
+    desc: "Python and MuJoCo simulation of the arm on my trash-collecting robot. Solves forward and inverse kinematics, including elbow-up and elbow-down poses, and runs a pick and place. Solved all 10,000 random reachable targets above the floor.",
+    image: "images/ik-arm/mujoco.webp",
+    imageCaption: "Pick and place in the MuJoCo simulator.",
+    gallery: [
+      { src: "images/ik-arm/two_solutions.webp", label: "IK solutions", caption: "Two inverse kinematics solutions (elbow up and elbow down) for the target (10, 10)." },
+      { src: "images/ik-arm/sweep.webp", label: "Path sweep", caption: "10,000 targets solved; outcomes of 3,000 straight-line paths." }
+    ],
+    video: "",
+    videoCaption: "",
+    schematics: [],
+    schematicCaption: "",
+    github: "https://github.com/mayonike52/inverse_kinematics_robotic_arm",
+    links: []
+  },
+  {
     id: "trash-robot",
     title: "Trash Collection Robot",
     status: "complete",

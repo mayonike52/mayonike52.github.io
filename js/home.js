@@ -44,12 +44,16 @@ const tile = p => {
   const wip = p.status === "in-progress";
   const links = [
     p.github && `<a class="link" href="${esc(p.github)}" target="_blank" rel="noopener">Code${ext}</a>`,
+    ...(p.gallery || []).map(g => `<button class="link" data-src="${esc(g.src)}" data-cap="${esc(g.caption)}">${esc(g.label)}</button>`),
     ...p.schematics.map(s => `<button class="link" data-src="${esc(s)}" data-cap="${esc(p.schematicCaption || p.title)}">Wiring diagram</button>`)
   ].filter(Boolean).join("");
   return `<article class="tile${wip ? " tile-wip" : ""}">
     ${p.video
       ? `<button class="tile-media" data-video="${esc(p.video)}" data-cap="${esc(p.title)}${p.videoCaption ? ". " + esc(p.videoCaption) : ""}" aria-label="Play ${esc(p.title)} video">
            <video muted loop playsinline preload="metadata" src="${esc(p.video)}#t=0.5" tabindex="-1"></video><span class="play">Play video</span></button>`
+      : p.image
+      ? `<button class="tile-media" data-src="${esc(p.image)}" data-cap="${esc(p.title)}${p.imageCaption ? ". " + esc(p.imageCaption) : ""}" aria-label="Open ${esc(p.title)} image">
+           <img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"><span class="play">View image</span></button>`
       : `<div class="tile-media tile-blank" aria-hidden="true"><span>Build log incoming</span></div>`}
     <div class="tile-body">
       <p class="status ${wip ? "s-wip" : "s-done"}">${wip ? "In progress" : "Complete"} <span class="stack">${p.tags.map(esc).join(", ")}</span></p>
