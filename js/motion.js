@@ -36,7 +36,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   q(".ticks").forEach(ul => { let i = 0; ul.querySelectorAll("li").forEach(li => { i = split(li, "w", i) + 4; li.classList.add("m-text"); }); });
   q(".tile-desc, .about-copy > p, .next p, .ship-copy p:not(:has(a)), .xp-org, .xp-date, figcaption, .edu-card p")
     .filter(el => !el.closest(".ticks")).forEach(el => { split(el, "w"); el.classList.add("m-text"); });
-  q(".bat-video, .tile-media, .shot, .ship-art img, .holo-stage").forEach(el => el.classList.add("m-media"));
+  q(".bat-video, .tile-media, .shot, .ship-art img").forEach(el => el.classList.add("m-media"));
 
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
     { rootMargin: "0px 0px -12% 0px" });

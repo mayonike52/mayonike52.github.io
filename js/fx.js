@@ -1,4 +1,4 @@
-// Interaction layer for the 2D page: dot-grid cursor light, panel spotlight + tilt, magnetic buttons,
+// Interaction layer for the 2D page: dot-grid cursor light, trailing cursor ring with hero/star depth parallax, panel spotlight + tilt, magnetic buttons,
 // a lightsaber that ignites with scroll, heading decode, and smooth scrolling.
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -28,6 +28,10 @@ let p = 0, pTarget = 0, lit = false, running = false;
 const glow = fine ? Object.assign(document.createElement("div"), { id: "dots" }) : null; // dot grid lit only around the cursor
 if (glow) { glow.setAttribute("aria-hidden", "true"); document.body.appendChild(glow); }
 
+const ring = fine && !reduce ? Object.assign(document.createElement("div"), { id: "cursor", innerHTML: "<span></span>" }) : null;
+if (ring) { ring.setAttribute("aria-hidden", "true"); document.body.appendChild(ring); }
+let cx = innerWidth / 2, cy = innerHeight / 2;
+
 const progress = () => { const max = root.scrollHeight - innerHeight; return max > 0 ? Math.min(1, scrollY / max) : 0; };
 function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
 
@@ -41,6 +45,14 @@ function tick() {
   const on = pTarget > 0.004;
   if (on !== lit) { lit = on; saber.classList.toggle("lit", on); if (on && !reduce) { saber.classList.remove("ignite"); void saber.offsetWidth; saber.classList.add("ignite"); } }
 
+  // cursor ring trails the pointer; a smoothed -1..1 offset drives hero depth and star parallax
+  if (ring && mouse.in) {
+    cx = lerp(cx, mouse.x, 0.2); cy = lerp(cy, mouse.y, 0.2);
+    ring.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    root.style.setProperty("--hx", ((cx / innerWidth - .5) * 2).toFixed(3));
+    root.style.setProperty("--hy", ((cy / innerHeight - .5) * 2).toFixed(3));
+    if (Math.abs(cx - mouse.x) + Math.abs(cy - mouse.y) > 0.3) busy = true;
+  }
   running = busy; if (busy) requestAnimationFrame(tick);
 }
 addEventListener("scroll", kick, { passive: true });
@@ -53,7 +65,14 @@ if (fine) {
   const tilters = ".bat-video, .tile, .ship-art";
   let magnet = null;
   addEventListener("pointermove", e => {
-    if (!mouse.in) { mouse.in = true; glow.classList.add("on"); }
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    if (!mouse.in) { mouse.in = true; glow.classList.add("on"); ring?.classList.add("on"); if (ring) { cx = e.clientX; cy = e.clientY; } }
+    if (ring) {
+      const media = e.target.closest?.(".tile-media:not(.tile-blank), .shot, .ship-art");
+      const hot = !media && e.target.closest?.("a, button, [data-src], input, summary");
+      ring.classList.toggle("media", !!media); ring.classList.toggle("hot", !!hot);
+      if (media) ring.firstChild.textContent = media.dataset.video ? "Play" : media.classList.contains("ship-art") ? "Board" : "View";
+    }
     root.style.setProperty("--mx", e.clientX + "px"); root.style.setProperty("--my", e.clientY + "px");
     for (const el of panels()) {
       const r = el.getBoundingClientRect();
@@ -75,7 +94,8 @@ if (fine) {
     }
     kick();
   }, { passive: true });
-  document.addEventListener("pointerleave", () => { mouse.in = false; glow.classList.remove("on"); });
+  document.addEventListener("pointerleave", () => { mouse.in = false; glow.classList.remove("on"); ring?.classList.remove("on"); });
+  if (ring) { addEventListener("pointerdown", () => ring.classList.add("down")); addEventListener("pointerup", () => ring.classList.remove("down")); }
 }
 
 // ── Hero role line decodes like a console readout ─
