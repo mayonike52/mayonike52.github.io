@@ -1,4 +1,4 @@
-// Interaction layer for the 2D page: dot-grid cursor light, trailing cursor ring with hero/star depth parallax, panel spotlight + tilt, magnetic buttons,
+// Interaction layer for the 2D page: dot-grid cursor light, cursor glow with hero/star depth parallax, panel spotlight + tilt, magnetic buttons,
 // a lightsaber that ignites with scroll, heading decode, and smooth scrolling.
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -20,14 +20,14 @@ saber.innerHTML = `
     <rect x="7" y="84" width="10" height="8" rx="2" fill="#3A4056"/>
   </svg>
   <div class="blade"><i></i></div>`;
-document.body.appendChild(saber);
+(document.getElementById("nav") || document.body).appendChild(saber); // the blade runs along the bottom edge of the nav pill
 
 // ── State driven by one rAF loop that sleeps once everything settles ─
 // Perf note: never write CSS variables on <html> per frame; that restyles every element (the split heading letters too).
 const mouse = { in: false, x: -1e4, y: -1e4 };
 let p = 0, pTarget = 0, lit = false, running = false;
 
-const ring = fine && !reduce ? Object.assign(document.createElement("div"), { id: "cursor", innerHTML: "<span></span>" }) : null;
+const ring = fine && !reduce ? Object.assign(document.createElement("div"), { id: "cursor" }) : null;
 if (ring) { ring.setAttribute("aria-hidden", "true"); document.body.appendChild(ring); }
 let cx = innerWidth / 2, cy = innerHeight / 2, hx = 0, hy = 0;
 const hero = document.querySelector(".hero");
@@ -90,7 +90,7 @@ function tick(now) {
     const nx = lerp(gx, mouse.x, 0.3), ny = lerp(gy, mouse.y, 0.3);
     vx = lerp(vx, nx - gx, 0.3); vy = lerp(vy, ny - gy, 0.3); gx = nx; gy = ny;
     if (ring) {
-      cx = lerp(cx, mouse.x, 0.45); cy = lerp(cy, mouse.y, 0.45);
+      cx = lerp(cx, mouse.x, 0.5); cy = lerp(cy, mouse.y, 0.5);
       ring.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
     }
     if (!reduce) {
@@ -117,12 +117,7 @@ if (fine) {
   addEventListener("pointermove", e => {
     mouse.x = e.clientX; mouse.y = e.clientY;
     if (!mouse.in) { mouse.in = true; ring?.classList.add("on"); cx = gx = e.clientX; cy = gy = e.clientY; }
-    if (ring) {
-      const media = e.target.closest?.(".tile-media:not(.tile-blank), .shot, .ship-art");
-      const hot = !media && e.target.closest?.("a, button, [data-src], input, summary");
-      ring.classList.toggle("media", !!media); ring.classList.toggle("hot", !!hot);
-      if (media) ring.firstChild.textContent = media.dataset.video ? "Play" : media.classList.contains("ship-art") ? "Board" : "View";
-    }
+    if (ring) ring.classList.toggle("hot", !!e.target.closest?.("a, button, [data-src], input, summary"));
     // only the panel under the cursor gets its spotlight updated
     const pn = e.target.closest?.(panelSel);
     if (panel && panel !== pn) { panel.style.removeProperty("--x"); panel.style.removeProperty("--y"); }
@@ -146,10 +141,8 @@ if (fine) {
   }, { passive: true });
   document.addEventListener("pointerleave", () => { mouse.in = false; gx = gy = -1e4; ring?.classList.remove("on"); kick(); });
   addEventListener("pointerdown", e => {
-    ring?.classList.add("down");
     if (!reduce && grid) { waves.push({ x: e.clientX, y: e.clientY, t: performance.now() }); kick(); }
   });
-  addEventListener("pointerup", () => ring?.classList.remove("down"));
 }
 
 // ── Hero role line decodes like a console readout ─

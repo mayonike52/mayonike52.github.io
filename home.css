@@ -360,16 +360,19 @@ html.motion .ship-art img.m-media.in { clip-path: inset(-20% -20% -20% -20%); }
 .ticker-track { transform-origin: center; }
 .ticker ul { transform: skewX(var(--skew, 0deg)); transition: transform .3s var(--ease); }
 
-/* ── Cursor layer: a lagging ring that reacts to what it is over, plus depth parallax ── */
-#cursor { position: fixed; left: 0; top: 0; z-index: 70; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: none;
-  border: 1px solid rgba(168, 205, 239, .45); opacity: 0; display: grid; place-items: center;
-  transition: opacity .3s, width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease), background-color .3s, border-color .3s; }
+/* ── Cursor layer: a small soft glow that follows the pointer (amber over things you can click), plus depth parallax ── */
+#cursor { position: fixed; left: 0; top: 0; z-index: 70; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(168, 205, 239, .16), rgba(168, 205, 239, .05) 55%, transparent); mix-blend-mode: screen;
+  opacity: 0; transition: opacity .4s, background .3s; }
 #cursor.on { opacity: 1; }
-#cursor.hot { width: 52px; height: 52px; margin: -26px 0 0 -26px; border-color: rgba(242, 194, 154, .7); background: rgba(242, 194, 154, .06); }
-#cursor.media { width: 76px; height: 76px; margin: -38px 0 0 -38px; border-color: transparent; background: rgba(14, 17, 28, .78); backdrop-filter: blur(4px); }
-#cursor span { font: 600 12px/1 var(--display); color: var(--text); opacity: 0; transition: opacity .2s; }
-#cursor.media span { opacity: 1; }
-#cursor.down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+#cursor.hot { background: radial-gradient(closest-side, rgba(242, 194, 154, .22), rgba(242, 194, 154, .06) 55%, transparent); }
 .hero h1, .hero-role, .hero-actions { translate: calc(var(--hx, 0) * var(--d)) calc(var(--hy, 0) * var(--d)); }
 .hero h1 { --d: -14px; } .hero-role { --d: -8px; } .hero-actions { --d: -4px; }
-.play { transition: opacity .2s, background-color .2s; } html:has(#cursor.media) .tile-media:hover .play { opacity: 0; }
+
+/* lightsaber lives on the nav pill: a thin blade along its bottom edge, growing with scroll progress (all screen sizes) */
+.nav .saber { position: absolute; left: 26px; right: 26px; top: auto; bottom: -1px; height: 2px; z-index: 1; display: block; }
+.nav .hilt { display: none; }
+.nav .blade { width: calc(100% * var(--p, 0)); height: 2px; margin: 0; }
+.nav .blade i { border-radius: 2px; box-shadow: 0 0 2px 1px #fff, 0 0 8px 2px var(--saber), 0 0 18px 4px rgba(226, 160, 184, .35); }
+.saber.ignite .blade i { animation: ignite-thin .45s var(--ease), hum .11s steps(2) .45s infinite alternate; }
+@keyframes ignite-thin { 0% { box-shadow: 0 0 4px 2px #fff, 0 0 18px 6px var(--saber), 0 0 40px 12px rgba(226, 160, 184, .5); } }
