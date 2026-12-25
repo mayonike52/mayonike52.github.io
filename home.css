@@ -366,8 +366,8 @@ html.motion .ship-art img.m-media.in { clip-path: inset(-20% -20% -20% -20%); }
   opacity: 0; transition: opacity .4s, background .3s; }
 #cursor.on { opacity: 1; }
 #cursor.hot { background: radial-gradient(closest-side, rgba(242, 194, 154, .22), rgba(242, 194, 154, .06) 55%, transparent); }
-.hero h1, .hero-role, .hero-actions { translate: calc(var(--hx, 0) * var(--d)) calc(var(--hy, 0) * var(--d)); }
-.hero h1 { --d: -14px; } .hero-role { --d: -8px; } .hero-actions { --d: -4px; }
+.hero h1, .hero-actions { translate: calc(var(--hx, 0) * var(--d)) calc(var(--hy, 0) * var(--d)); }
+.hero h1 { --d: -14px; } .hero-actions { --d: -4px; }
 
 /* lightsaber lives on the nav pill: a thin blade along its bottom edge, growing with scroll progress (all screen sizes) */
 .nav .saber { position: absolute; left: 26px; right: 26px; top: auto; bottom: -1px; height: 2px; z-index: 1; display: block; }

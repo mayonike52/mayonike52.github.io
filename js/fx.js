@@ -1,5 +1,5 @@
 // Interaction layer for the 2D page: dot-grid cursor light, cursor glow with hero/star depth parallax, panel spotlight + tilt, magnetic buttons,
-// a lightsaber that ignites with scroll, heading decode, and smooth scrolling.
+// a lightsaber that ignites with scroll, and smooth scrolling.
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const root = document.documentElement;
@@ -143,19 +143,6 @@ if (fine) {
   addEventListener("pointerdown", e => {
     if (!reduce && grid) { waves.push({ x: e.clientX, y: e.clientY, t: performance.now() }); kick(); }
   });
-}
-
-// ── Hero role line decodes like a console readout ─
-const role = document.querySelector(".hero-role");
-if (role && !reduce) {
-  const final = role.textContent, glyphs = "ABCDEFGHKMNPRSTUVWXYZ0123456789/<>-=+";
-  role.setAttribute("aria-label", final);
-  const t0 = performance.now() + 350;
-  (function run(now) {
-    const k = Math.max(0, (now - t0) / 1100), shown = Math.floor(k * final.length);
-    role.textContent = final.split("").map((c, i) => i < shown || c === " " ? c : glyphs[(Math.random() * glyphs.length) | 0]).join("");
-    if (shown < final.length) requestAnimationFrame(run); else role.textContent = final;
-  })(t0);
 }
 
 // ── Smooth scrolling (progressive: the page works without it) ─
