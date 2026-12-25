@@ -23,19 +23,56 @@ saber.innerHTML = `
 document.body.appendChild(saber);
 
 // ── State driven by one rAF loop that sleeps once everything settles ─
-const mouse = { in: false };
+// Perf note: never write CSS variables on <html> per frame; that restyles every element (the split heading letters too).
+const mouse = { in: false, x: -1e4, y: -1e4 };
 let p = 0, pTarget = 0, lit = false, running = false;
-const glow = fine ? Object.assign(document.createElement("div"), { id: "dots" }) : null; // dot grid lit only around the cursor
-if (glow) { glow.setAttribute("aria-hidden", "true"); document.body.appendChild(glow); }
 
 const ring = fine && !reduce ? Object.assign(document.createElement("div"), { id: "cursor", innerHTML: "<span></span>" }) : null;
 if (ring) { ring.setAttribute("aria-hidden", "true"); document.body.appendChild(ring); }
-let cx = innerWidth / 2, cy = innerHeight / 2;
+let cx = innerWidth / 2, cy = innerHeight / 2, hx = 0, hy = 0;
+const hero = document.querySelector(".hero");
+let far = null, near = null; // star layers come from motion.js, which runs after this file
+
+// Dot grid on a canvas: dots near the cursor light up, bulge away from it and trail its motion; clicks send a shockwave.
+const grid = fine ? Object.assign(document.createElement("canvas"), { id: "dots" }) : null;
+const g = grid?.getContext("2d");
+const GAP = 24, R = 190;
+let gw = 0, gh = 0, dpr = 1, gx = -1e4, gy = -1e4, vx = 0, vy = 0, lastSY = scrollY, sv = 0;
+const waves = [];
+function sizeGrid() { dpr = Math.min(2, devicePixelRatio || 1); gw = innerWidth; gh = innerHeight; grid.width = gw * dpr; grid.height = gh * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+if (grid) { grid.setAttribute("aria-hidden", "true"); document.body.appendChild(grid); sizeGrid(); addEventListener("resize", sizeGrid); }
+
+function drawGrid(now) {
+  g.clearRect(0, 0, gw, gh);
+  const oy = -((scrollY * 0.5) % GAP); // the grid scrolls at half speed, so it sits between the page and the stars
+  for (let i = waves.length - 1; i >= 0; i--) if (now - waves[i].t > 1100) waves.splice(i, 1);
+  const whole = waves.length > 0 || sv > 0.5;
+  const x0 = whole ? 0 : Math.max(0, Math.floor((gx - R - 20) / GAP)), x1 = whole ? Math.ceil(gw / GAP) : Math.ceil((gx + R + 20) / GAP);
+  const y0 = whole ? -1 : Math.floor((gy - oy - R - 20) / GAP), y1 = whole ? Math.ceil(gh / GAP) + 1 : Math.ceil((gy - oy + R + 20) / GAP);
+  const base = Math.min(0.12, sv * 0.006); // fast scrolling briefly shows the whole grid, like motion lines
+  for (let iy = y0; iy <= y1; iy++) for (let ix = x0; ix <= x1; ix++) {
+    let x = ix * GAP + GAP / 2, y = iy * GAP + oy;
+    const dx = x - gx, dy = y - gy, d = Math.hypot(dx, dy) || 1;
+    const f = Math.max(0, 1 - d / R);
+    let a = base + f * 0.4 + f * f * 0.4, push = f * f * 9, pink = 0;
+    for (const w of waves) {
+      const k = (now - w.t) / 1100, r = k * 520, wd = Math.hypot(x - w.x, y - w.y) || 1;
+      const band = Math.exp(-(((wd - r) / 26) ** 2)) * (1 - k);
+      if (band > 0.01) { a += band * 0.7; pink = Math.max(pink, band); x += (x - w.x) / wd * band * 10; y += (y - w.y) / wd * band * 10; }
+    }
+    if (a < 0.02) continue;
+    x += dx / d * push - vx * f * 0.9; y += dy / d * push - vy * f * 0.9;
+    g.fillStyle = pink > 0.2 ? `rgba(226,160,184,${Math.min(1, a)})` : `rgba(168,205,239,${Math.min(1, a)})`;
+    const s = 1 + f * 1.1 + pink;
+    g.fillRect(x - s / 2, y - s / 2, s, s);
+  }
+  return true;
+}
 
 const progress = () => { const max = root.scrollHeight - innerHeight; return max > 0 ? Math.min(1, scrollY / max) : 0; };
 function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
 
-function tick() {
+function tick(now) {
   let busy = false;
   // saber: spring toward scroll progress; ignite with a flash the first time it extends
   pTarget = progress();
@@ -45,48 +82,61 @@ function tick() {
   const on = pTarget > 0.004;
   if (on !== lit) { lit = on; saber.classList.toggle("lit", on); if (on && !reduce) { saber.classList.remove("ignite"); void saber.offsetWidth; saber.classList.add("ignite"); } }
 
-  // cursor ring trails the pointer; a smoothed -1..1 offset drives hero depth and star parallax
-  if (ring && mouse.in) {
-    cx = lerp(cx, mouse.x, 0.2); cy = lerp(cy, mouse.y, 0.2);
-    ring.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    root.style.setProperty("--hx", ((cx / innerWidth - .5) * 2).toFixed(3));
-    root.style.setProperty("--hy", ((cy / innerHeight - .5) * 2).toFixed(3));
-    if (Math.abs(cx - mouse.x) + Math.abs(cy - mouse.y) > 0.3) busy = true;
+  // scroll speed feeds the grid's motion-line flash
+  const dS = Math.abs(scrollY - lastSY); lastSY = scrollY; sv = lerp(sv, dS, 0.25); if (sv > 0.5) busy = true;
+
+  if (mouse.in) {
+    // ring follows tightly; the grid lens follows a bit softer, and its velocity drives the wake
+    const nx = lerp(gx, mouse.x, 0.3), ny = lerp(gy, mouse.y, 0.3);
+    vx = lerp(vx, nx - gx, 0.3); vy = lerp(vy, ny - gy, 0.3); gx = nx; gy = ny;
+    if (ring) {
+      cx = lerp(cx, mouse.x, 0.45); cy = lerp(cy, mouse.y, 0.45);
+      ring.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+    }
+    if (!reduce) {
+      hx = lerp(hx, (mouse.x / innerWidth - .5) * 2, 0.08); hy = lerp(hy, (mouse.y / innerHeight - .5) * 2, 0.08);
+      if (hero && scrollY < innerHeight) { hero.style.setProperty("--hx", hx.toFixed(3)); hero.style.setProperty("--hy", hy.toFixed(3)); }
+      far ??= document.querySelector(".stars-far"); near ??= document.querySelector(".stars-near");
+      if (far) far.style.translate = `${(hx * 6).toFixed(1)}px ${(hy * 6).toFixed(1)}px`;
+      if (near) near.style.translate = `${(hx * 16).toFixed(1)}px ${(hy * 16).toFixed(1)}px`;
+    }
+    if (Math.abs(gx - mouse.x) + Math.abs(gy - mouse.y) + Math.abs(cx - mouse.x) + Math.abs(vx) + Math.abs(vy) > 0.4) busy = true;
   }
+  if (grid && drawGrid(now ?? performance.now()) && (waves.length || sv > 0.5 || Math.abs(vx) + Math.abs(vy) > 0.05)) busy = true;
   running = busy; if (busy) requestAnimationFrame(tick);
 }
 addEventListener("scroll", kick, { passive: true });
 addEventListener("resize", kick);
 kick();
 
-// ── Pointer: glow, panel spotlight + tilt, magnetic buttons ─
+// ── Pointer: ring states, panel spotlight + tilt, magnetic buttons ─
 if (fine) {
-  const panels = () => document.querySelectorAll(".frame, .shot, .tile, .feature, .ledger div, .xp > li");
+  const panelSel = ".frame, .shot, .tile, .feature, .ledger div, .xp > li";
   const tilters = ".bat-video, .tile, .ship-art";
-  let magnet = null;
+  let magnet = null, panel = null, tilt = null;
   addEventListener("pointermove", e => {
     mouse.x = e.clientX; mouse.y = e.clientY;
-    if (!mouse.in) { mouse.in = true; glow.classList.add("on"); ring?.classList.add("on"); if (ring) { cx = e.clientX; cy = e.clientY; } }
+    if (!mouse.in) { mouse.in = true; ring?.classList.add("on"); cx = gx = e.clientX; cy = gy = e.clientY; }
     if (ring) {
       const media = e.target.closest?.(".tile-media:not(.tile-blank), .shot, .ship-art");
       const hot = !media && e.target.closest?.("a, button, [data-src], input, summary");
       ring.classList.toggle("media", !!media); ring.classList.toggle("hot", !!hot);
       if (media) ring.firstChild.textContent = media.dataset.video ? "Play" : media.classList.contains("ship-art") ? "Board" : "View";
     }
-    root.style.setProperty("--mx", e.clientX + "px"); root.style.setProperty("--my", e.clientY + "px");
-    for (const el of panels()) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > innerHeight + 200) continue;
-      el.style.setProperty("--x", `${e.clientX - r.left}px`); el.style.setProperty("--y", `${e.clientY - r.top}px`);
-    }
+    // only the panel under the cursor gets its spotlight updated
+    const pn = e.target.closest?.(panelSel);
+    if (panel && panel !== pn) { panel.style.removeProperty("--x"); panel.style.removeProperty("--y"); }
+    panel = pn;
+    if (pn) { const r = pn.getBoundingClientRect(); pn.style.setProperty("--x", `${e.clientX - r.left}px`); pn.style.setProperty("--y", `${e.clientY - r.top}px`); }
     if (!reduce) {
       const t = e.target.closest?.(tilters);
-      document.querySelectorAll(tilters).forEach(el => {
-        if (el !== t) { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); return; }
-        const r = el.getBoundingClientRect();
-        el.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - .5) * 6}deg`);
-        el.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - .5) * -6}deg`);
-      });
+      if (tilt && tilt !== t) { tilt.style.removeProperty("--rx"); tilt.style.removeProperty("--ry"); }
+      tilt = t;
+      if (t) {
+        const r = t.getBoundingClientRect();
+        t.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - .5) * 6}deg`);
+        t.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - .5) * -6}deg`);
+      }
       const m = e.target.closest?.(".btn:not(.btn-sm)");
       if (magnet && magnet !== m) magnet.style.removeProperty("translate");
       magnet = m;
@@ -94,8 +144,12 @@ if (fine) {
     }
     kick();
   }, { passive: true });
-  document.addEventListener("pointerleave", () => { mouse.in = false; glow.classList.remove("on"); ring?.classList.remove("on"); });
-  if (ring) { addEventListener("pointerdown", () => ring.classList.add("down")); addEventListener("pointerup", () => ring.classList.remove("down")); }
+  document.addEventListener("pointerleave", () => { mouse.in = false; gx = gy = -1e4; ring?.classList.remove("on"); kick(); });
+  addEventListener("pointerdown", e => {
+    ring?.classList.add("down");
+    if (!reduce && grid) { waves.push({ x: e.clientX, y: e.clientY, t: performance.now() }); kick(); }
+  });
+  addEventListener("pointerup", () => ring?.classList.remove("down"));
 }
 
 // ── Hero role line decodes like a console readout ─

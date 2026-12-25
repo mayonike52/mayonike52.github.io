@@ -213,11 +213,7 @@ figcaption { font-size: 14px; color: var(--muted); padding: 12px 6px 4px; }
 
 /* ── Interaction layer (js/fx.js) ────────────────────────── */
 /* cursor glow: a soft holo/saber light that trails the pointer */
-#dots { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s var(--ease);
-  background-image: radial-gradient(rgba(168, 205, 239, .55) 1px, transparent 1.5px); background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(180px circle at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%);
-  mask-image: radial-gradient(180px circle at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%); }
-#dots.on { opacity: 1; }
+#dots { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
 
 /* panels: spotlight fill + lit border that follow the cursor */
 .frame { border-color: transparent;
@@ -330,7 +326,10 @@ html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto
 .stars-far, .stars-near { position: fixed; left: 0; right: 0; top: 0; height: calc(100% + 600px); z-index: -2; pointer-events: none; will-change: transform; }
 .stars-far { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='%23DCE6FA'%3E%3Ccircle cx='31' cy='47' r='.8' opacity='.35'/%3E%3Ccircle cx='212' cy='18' r='.6' opacity='.3'/%3E%3Ccircle cx='298' cy='131' r='.9' opacity='.28'/%3E%3Ccircle cx='97' cy='203' r='.6' opacity='.3'/%3E%3Ccircle cx='181' cy='289' r='.8' opacity='.25'/%3E%3Ccircle cx='338' cy='322' r='.6' opacity='.3'/%3E%3Ccircle cx='14' cy='331' r='.7' opacity='.22'/%3E%3C/g%3E%3Ccircle cx='254' cy='236' r='.9' fill='%23F2C29A' opacity='.3'/%3E%3Ccircle cx='132' cy='94' r='.7' fill='%23E2A0B8' opacity='.3'/%3E%3C/svg%3E"); background-size: 360px 360px; opacity: .8; }
 .stars-near { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='%23DCE6FA'%3E%3Ccircle cx='31' cy='47' r='.8' opacity='.35'/%3E%3Ccircle cx='212' cy='18' r='.6' opacity='.3'/%3E%3Ccircle cx='298' cy='131' r='.9' opacity='.28'/%3E%3Ccircle cx='97' cy='203' r='.6' opacity='.3'/%3E%3Ccircle cx='181' cy='289' r='.8' opacity='.25'/%3E%3Ccircle cx='338' cy='322' r='.6' opacity='.3'/%3E%3Ccircle cx='14' cy='331' r='.7' opacity='.22'/%3E%3C/g%3E%3Ccircle cx='254' cy='236' r='.9' fill='%23F2C29A' opacity='.3'/%3E%3Ccircle cx='132' cy='94' r='.7' fill='%23E2A0B8' opacity='.3'/%3E%3C/svg%3E"); background-size: 520px 520px; background-position: 130px 90px; opacity: .55; filter: blur(.3px); }
-.hero { background: radial-gradient(120% 80% at 70% 40%, rgba(20, 26, 46, .9) 0%, rgba(14, 17, 28, .6) 55%, rgba(7, 8, 15, .85) 100%); }
+/* hero tint sits at z-index -1 (same layer as the cursor grid, earlier in paint order) so the grid shows through */
+.hero { background: none; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 80% at 70% 40%, rgba(20, 26, 46, .9) 0%, rgba(14, 17, 28, .6) 55%, rgba(7, 8, 15, .85) 100%); }
+.hero::after { z-index: -1; }
 
 html.motion .w { display: inline-block; }
 html.motion .ch { display: inline-block; opacity: 0; transform: translateY(.55em) rotateX(-75deg) scale(.9); filter: blur(10px); transform-origin: 50% 100%;
@@ -373,6 +372,4 @@ html.motion .ship-art img.m-media.in { clip-path: inset(-20% -20% -20% -20%); }
 #cursor.down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
 .hero h1, .hero-role, .hero-actions { translate: calc(var(--hx, 0) * var(--d)) calc(var(--hy, 0) * var(--d)); }
 .hero h1 { --d: -14px; } .hero-role { --d: -8px; } .hero-actions { --d: -4px; }
-.stars-far { translate: calc(var(--hx, 0) * 6px) calc(var(--hy, 0) * 6px); }
-.stars-near { translate: calc(var(--hx, 0) * 16px) calc(var(--hy, 0) * 16px); }
 .play { transition: opacity .2s, background-color .2s; } html:has(#cursor.media) .tile-media:hover .play { opacity: 0; }
