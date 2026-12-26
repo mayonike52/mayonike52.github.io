@@ -14,7 +14,7 @@ export const PROFILE = {
   now: [
     "Trying to build an R2-D2",
     "Learning guitar (upstrums still in progress)",
-    "Reading a fantasy book",
+    "Reading The Shadow of What Was Lost",
     "Planning a trip to Madeira"
   ],
   offClock: [

@@ -407,3 +407,28 @@ html.motion .ship-art img.m-media.in { clip-path: inset(-20% -20% -20% -20%); }
 .life h3 { font: 600 1.05rem/1.2 var(--display); color: var(--holo); margin: 0 0 10px; }
 .life .ticks { gap: 8px; } .life .ticks li { font-size: 16px; }
 @media (max-width: 640px) { .life { grid-template-columns: 1fr; gap: 20px; } }
+
+/* ── Hero: name + facts beside the cut-out Batmobile with callouts ── */
+.hero-inner { grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); gap: clamp(16px, 3vw, 40px); }
+.hero-prog { margin: 18px 0 0; font: 600 clamp(1rem, 1.6vw, 1.2rem)/1.35 var(--display); color: var(--holo); }
+.hero-award { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 22px 0 0; font: 600 16px/1.2 var(--display); color: var(--muted); }
+.hero-award b { font-size: clamp(2rem, 3.4vw, 2.6rem); line-height: 1; color: var(--text); white-space: nowrap; }
+.hero-bot { position: relative; margin: 0; translate: calc(var(--hx, 0) * 10px) calc(var(--hy, 0) * 8px); }
+.hero-bot::before { content: ""; position: absolute; inset: 8% 4% 12%; z-index: -1; background: radial-gradient(closest-side, rgba(168, 205, 239, .2), rgba(168, 205, 239, .05) 60%, transparent); }
+.hero-bot img { display: block; width: 112%; height: auto; max-width: none; margin-left: -4%; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .6)) brightness(1.35) contrast(1.05); }
+.hero-shot { position: relative; }
+.hero-bot figcaption { margin-top: 64px; padding: 0; text-align: center; font: 500 13px/1.4 var(--display); color: var(--muted); }
+.hco { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
+.hco::before { content: ""; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--holo); background: rgba(14, 17, 28, .6); }
+.hco i { position: absolute; left: 0; width: 1px; height: var(--l); background: rgba(168, 205, 239, .6); }
+.hco b { position: absolute; left: -4px; white-space: nowrap; font: 600 13px/1.25 var(--display); color: var(--text); background: rgba(14, 17, 28, .85); border: 1px solid rgba(168, 205, 239, .3); padding: 6px 9px; border-radius: 6px; }
+.hco b small { display: block; font: 500 12px var(--display); color: var(--muted); }
+.hco.up i { bottom: 6px; } .hco.up b { bottom: calc(var(--l) + 8px); }
+.hco.dn i { top: 6px; } .hco.dn b { top: calc(var(--l) + 8px); }
+.hco.l b { left: auto; right: -4px; }
+@media (max-width: 980px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 8px; padding-top: 96px; }
+  .hero-bot { order: -1; margin: 0 0 18px; }
+  .hero-bot img { width: 100%; margin: 0; }
+  .hco b { font-size: 11px; } .hco b small { font-size: 10px; } .hco.dn { display: none; } .hco.up b { left: auto; right: -4px; text-align: right; } .hero-bot figcaption { margin-top: 14px; }
+}
