@@ -401,3 +401,9 @@ html.motion .ship-art img.m-media.in { clip-path: inset(-20% -20% -20% -20%); }
 .nav-contact { display: none; color: var(--muted); text-decoration: none; font: 500 15px/1 var(--display); padding: 14px 10px; }
 .nav-contact:hover { color: var(--text); }
 @media (max-width: 980px) { .nav-contact { display: inline-block; } }
+
+/* About: personal lists */
+.life { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; padding: 6px 0 4px; }
+.life h3 { font: 600 1.05rem/1.2 var(--display); color: var(--holo); margin: 0 0 10px; }
+.life .ticks { gap: 8px; } .life .ticks li { font-size: 16px; }
+@media (max-width: 640px) { .life { grid-template-columns: 1fr; gap: 20px; } }

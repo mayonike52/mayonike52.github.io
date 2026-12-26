@@ -121,6 +121,10 @@ $("#about").innerHTML = `
   <div class="about-grid">
     <div class="about-copy">
       ${PROFILE.about.map(p => `<p>${esc(p)}</p>`).join("")}
+      <div class="life">
+        <div><h3>Now</h3><ul class="ticks">${PROFILE.now.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div><h3>Off the clock</h3><ul class="ticks">${PROFILE.offClock.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      </div>
       <div class="next frame">
         <h3>Where I'm headed</h3>
         <p>Long-term, I want to work where robotics meets biology, built on the hardware, embedded and mechanical skills I'm developing now. Nanotechnology is the scale where machines and living systems start to overlap.</p>
@@ -133,14 +137,14 @@ $("#about").innerHTML = `
 
 // ── Contact + footer ────────────────────────────────────────
 $("#contact").innerHTML = `
-  <h2>Let's build something. <span>Co-op roles, projects, or anything robotics.</span></h2>
+  <h2>Let's create something crazy and completely random. <span>Co-op roles, projects, or anything robotics.</span></h2>
   <a class="big-mail" href="mailto:${PROFILE.email}">${esc(PROFILE.email)}</a>
   <div class="contact-row">
     <a class="btn btn-ghost" href="${PROFILE.linkedin}" target="_blank" rel="noopener">${ICON.in}LinkedIn</a>
     <a class="btn btn-ghost" href="${PROFILE.github}" target="_blank" rel="noopener">${ICON.gh}GitHub</a>
     <a class="btn btn-ghost" href="${PROFILE.resume}" target="_blank" rel="noopener">${ICON.doc}Resume</a>
   </div>`;
-$("#foot").innerHTML = `<p>Sughosh Desai, ${new Date().getFullYear()}.</p><p>3D ship models, textures and lighting from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0).</p>`;
+$("#foot").innerHTML = `<p>Sughosh Desai, ${new Date().getFullYear()}.</p><p>Tried finding the CAD models for the Millennium Falcon furniture.</p>`;
 
 // ── Lightbox ────────────────────────────────────────────────
 const lb = $("#lightbox");

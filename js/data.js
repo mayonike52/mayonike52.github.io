@@ -7,8 +7,20 @@ export const PROFILE = {
   role: "Nanotechnology Engineering · University of Waterloo",
   tagline: "Building robots and embedded systems.",
   about: [
-    "I design and build hardware and software systems focused on robotics and embedded devices. I enjoy making and prototyping machines that are both useful in real life and push my limits.",
-    "I'm currently studying Nanotechnology Engineering at the University of Waterloo, where I get to think about the very, very small problems in engineering."
+    "I build robots and the electronics that run them, and I don't give up on a build easily. I once rewired the same motor driver 15 times before it worked.",
+    "I study Nanotechnology Engineering at the University of Waterloo, where I get to think about the very, very small problems in engineering."
+  ],
+  // personal lists in the About section; written from Sughosh's own answers, keep them true
+  now: [
+    "Trying to build an R2-D2",
+    "Learning guitar (upstrums still in progress)",
+    "Reading a fantasy book",
+    "Planning a trip to Madeira"
+  ],
+  offClock: [
+    "The gym",
+    "Coffee: a double double, every time",
+    "Tried five different martial arts growing up"
   ],
   email: "s55desai@uwaterloo.ca",
   github: "https://github.com/mayonike52",
