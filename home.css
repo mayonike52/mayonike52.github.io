@@ -1,3 +1,6 @@
+/* Atkinson's zero is slashed ("2Ø26") and has no plain alternate, so body text borrows only the digits from Chakra Petch */
+@font-face { font-family: "Digits"; src: url("fonts/digits-400.woff2") format("woff2"); font-weight: 400; unicode-range: U+0030-0039; font-display: swap; }
+@font-face { font-family: "Digits"; src: url("fonts/digits-700.woff2") format("woff2"); font-weight: 700; unicode-range: U+0030-0039; font-display: swap; }
 /* Sughosh Desai — 2D portfolio. Calm hull navy, amber for the one action, holo blue for data, saber pink for what's next. */
 :root {
   --void: #07080F;
@@ -13,7 +16,7 @@
   --holo: #A8CDEF;
   --saber: #E2A0B8;
   --display: "Chakra Petch", system-ui, sans-serif;
-  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --body: "Digits", "Atkinson Hyperlegible", system-ui, sans-serif;
   --ease: cubic-bezier(.16, 1, .3, 1);
   --gut: clamp(20px, 5vw, 64px);
   --max: 1180px;
@@ -93,18 +96,7 @@ h3 { font-size: 1.3rem; }
 .ticks li::before { content: ""; position: absolute; left: 2px; top: .68em; width: 9px; height: 1.5px; background: var(--holo); }
 
 /* Batmobile */
-.bat-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; }
-.bat-video { margin: 0; padding: 10px; }
-.bat-video video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--void); }
 figcaption { font-size: 14px; color: var(--muted); padding: 12px 6px 4px; }
-.bat-role { font: 600 18px/1.35 var(--display); margin-bottom: 18px; }
-.bat-role span { display: block; font: 400 15px var(--body); color: var(--muted); margin-top: 4px; }
-.specs { margin: 28px 0 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
-.specs div { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.specs div:nth-child(odd) { padding-right: 12px; }
-.specs dt { font-size: 14px; color: var(--muted); }
-.specs dd { margin: 4px 0 0; font: 600 18px/1.3 var(--display); color: var(--text); }
-.bat-shots { margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .shot { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: zoom-in; background: var(--hull); aspect-ratio: 4 / 3; }
 .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease), opacity .3s; opacity: .9; }
 .shot span { position: absolute; left: 10px; bottom: 10px; font: 600 13px/1 var(--display); color: var(--text); background: rgba(14, 17, 28, .88); padding: 7px 10px; border-radius: 6px; }
@@ -185,7 +177,7 @@ figcaption { font-size: 14px; color: var(--muted); padding: 12px 6px 4px; }
 @media (max-width: 980px) {
   .nav-links { display: none; }
   .nav-actions { margin-left: auto; }
-  .hero-inner, .bat-grid, .proj, .ship-inner, .about-grid, .edu { grid-template-columns: 1fr; }
+  .hero-inner, .proj, .ship-inner, .about-grid, .edu { grid-template-columns: 1fr; }
   .ship-art { order: -1; }
 }
 @media (max-width: 640px) {
@@ -193,7 +185,6 @@ figcaption { font-size: 14px; color: var(--muted); padding: 12px 6px 4px; }
   .nav { gap: 12px; padding-block: 12px; }
   .nav-ship { display: none; }
   .hero-inner { padding-top: 104px; }
-  .bat-shots { grid-template-columns: 1fr 1fr; }
   .xp > li { grid-template-columns: 1fr; gap: 6px; }
   .specs { grid-template-columns: 1fr; }
   .specs div:nth-child(odd) { padding-right: 0; }
@@ -233,7 +224,6 @@ figcaption { font-size: 14px; color: var(--muted); padding: 12px 6px 4px; }
 .xp > li, .ledger div { background: radial-gradient(380px circle at var(--x, -999px) var(--y, -999px), rgba(168, 205, 239, .06), transparent 55%); }
 
 /* tilt + magnetic buttons */
-.bat-video, .tile, .ship-art { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--ease); }
 .btn { transition: background-color .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease), translate .4s var(--ease); }
 
 /* lightsaber: hilt under the nav, blade grows with scroll progress */
@@ -263,28 +253,10 @@ html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto
 
 
 /* ── Project tiles ───────────────────────────────────────── */
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.tile { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
-  background: radial-gradient(380px circle at var(--x, -999px) var(--y, -999px), rgba(168, 205, 239, .08), transparent 45%), var(--hull); }
-.tile:hover { border-color: var(--line-2); }
-.tile-media { position: relative; display: block; padding: 0; border: 0; background: var(--void); cursor: pointer; aspect-ratio: 16 / 10; overflow: hidden; }
-.tile-media video, .tile-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease), filter .5s; filter: saturate(.85) brightness(.85); }
-.tile:hover .tile-media video, .tile:hover .tile-media img { transform: scale(1.04); filter: none; }
 .play { position: absolute; left: 12px; bottom: 12px; font: 600 13px/1 var(--display); color: var(--text); background: rgba(14, 17, 28, .88); padding: 8px 11px; border-radius: 6px; transition: background-color .2s; }
-.tile:hover .play { background: var(--amber); color: #1A1420; }
-.tile-blank { display: grid; place-items: center; cursor: default; background:
-  repeating-linear-gradient(-45deg, rgba(226, 160, 184, .07) 0 12px, transparent 12px 24px), var(--void); }
-.tile-blank span { font: 600 14px/1 var(--display); color: var(--saber); border: 1px dashed rgba(226, 160, 184, .5); padding: 10px 14px; border-radius: 8px; }
-.tile-body { padding: 18px 18px 20px; display: grid; gap: 10px; align-content: start; flex: 1; }
-.tile-body h3 { font-size: 1.3rem; }
-.tile-body .status { flex-wrap: wrap; }
 .stack { font: 400 13px var(--body); color: var(--muted); }
-.tile-desc { color: var(--muted); font-size: 15px; line-height: 1.55; }
-.tile .proj-links { margin-top: 4px; }
 #lightbox video { max-height: 78vh; width: 100%; border-radius: 8px; background: #000; }
 
-@media (max-width: 980px) { .hero-inner { grid-template-columns: 1fr; } .tiles { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 640px) { .tiles { grid-template-columns: 1fr; } }
 
 /* ── Gallery-inspired layer: pill nav, two-tone heads, ticker, kbd ── */
 .nav { left: 50%; right: auto; top: 14px; translate: -50% 0; width: min(calc(100% - 28px), 1100px); padding: 8px 8px 8px 20px; gap: 16px;
@@ -312,20 +284,12 @@ html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto
 @media (max-width: 980px) { .nav { padding-left: 16px; } }
 @media (prefers-reduced-motion: reduce) { .ticker-track { flex-wrap: wrap; width: auto; } .ticker-track > div { display: none; } .ticker ul { flex-wrap: wrap; justify-content: center; row-gap: 12px; } }
 
-/* ── Projects first: Batmobile as the featured project ───── */
-.feature { margin-bottom: 18px; padding: clamp(18px, 2.5vw, 28px); border: 1px solid var(--line); border-radius: 18px;
-  background: radial-gradient(500px circle at var(--x, -999px) var(--y, -999px), rgba(168, 205, 239, .06), transparent 45%), var(--hull); }
-.feature-head { display: grid; gap: 8px; margin-bottom: 20px; }
-.feature-head h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
-.feature .bat-grid { align-items: center; }
-.feature .ticks li { color: var(--text); }
 .hero-actions { margin-top: 30px; }
 #projects { padding-top: clamp(40px, 5vw, 64px); }
 
 /* ── Motion layer (js/motion.js) ─────────────────────────── */
-.stars-far, .stars-near { position: fixed; left: 0; right: 0; top: 0; height: calc(100% + 600px); z-index: -2; pointer-events: none; will-change: transform; }
-.stars-far { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='%23DCE6FA'%3E%3Ccircle cx='31' cy='47' r='.8' opacity='.35'/%3E%3Ccircle cx='212' cy='18' r='.6' opacity='.3'/%3E%3Ccircle cx='298' cy='131' r='.9' opacity='.28'/%3E%3Ccircle cx='97' cy='203' r='.6' opacity='.3'/%3E%3Ccircle cx='181' cy='289' r='.8' opacity='.25'/%3E%3Ccircle cx='338' cy='322' r='.6' opacity='.3'/%3E%3Ccircle cx='14' cy='331' r='.7' opacity='.22'/%3E%3C/g%3E%3Ccircle cx='254' cy='236' r='.9' fill='%23F2C29A' opacity='.3'/%3E%3Ccircle cx='132' cy='94' r='.7' fill='%23E2A0B8' opacity='.3'/%3E%3C/svg%3E"); background-size: 360px 360px; opacity: .8; }
-.stars-near { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='%23DCE6FA'%3E%3Ccircle cx='31' cy='47' r='.8' opacity='.35'/%3E%3Ccircle cx='212' cy='18' r='.6' opacity='.3'/%3E%3Ccircle cx='298' cy='131' r='.9' opacity='.28'/%3E%3Ccircle cx='97' cy='203' r='.6' opacity='.3'/%3E%3Ccircle cx='181' cy='289' r='.8' opacity='.25'/%3E%3Ccircle cx='338' cy='322' r='.6' opacity='.3'/%3E%3Ccircle cx='14' cy='331' r='.7' opacity='.22'/%3E%3C/g%3E%3Ccircle cx='254' cy='236' r='.9' fill='%23F2C29A' opacity='.3'/%3E%3Ccircle cx='132' cy='94' r='.7' fill='%23E2A0B8' opacity='.3'/%3E%3C/svg%3E"); background-size: 520px 520px; background-position: 130px 90px; opacity: .55; filter: blur(.3px); }
+.stars-far { position: fixed; left: 0; right: 0; top: 0; height: calc(100% + 760px); z-index: -2; pointer-events: none; will-change: transform; }
+.stars-far { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='%23DCE6FA'%3E%3Ccircle cx='31' cy='47' r='.8' opacity='.35'/%3E%3Ccircle cx='212' cy='18' r='.6' opacity='.3'/%3E%3Ccircle cx='298' cy='131' r='.9' opacity='.28'/%3E%3Ccircle cx='97' cy='203' r='.6' opacity='.3'/%3E%3Ccircle cx='181' cy='289' r='.8' opacity='.25'/%3E%3Ccircle cx='338' cy='322' r='.6' opacity='.3'/%3E%3Ccircle cx='14' cy='331' r='.7' opacity='.22'/%3E%3C/g%3E%3Ccircle cx='254' cy='236' r='.9' fill='%23F2C29A' opacity='.3'/%3E%3Ccircle cx='132' cy='94' r='.7' fill='%23E2A0B8' opacity='.3'/%3E%3C/svg%3E") 130px 90px / 720px 720px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='%23DCE6FA'%3E%3Ccircle cx='31' cy='47' r='.8' opacity='.35'/%3E%3Ccircle cx='212' cy='18' r='.6' opacity='.3'/%3E%3Ccircle cx='298' cy='131' r='.9' opacity='.28'/%3E%3Ccircle cx='97' cy='203' r='.6' opacity='.3'/%3E%3Ccircle cx='181' cy='289' r='.8' opacity='.25'/%3E%3Ccircle cx='338' cy='322' r='.6' opacity='.3'/%3E%3Ccircle cx='14' cy='331' r='.7' opacity='.22'/%3E%3C/g%3E%3Ccircle cx='254' cy='236' r='.9' fill='%23F2C29A' opacity='.3'/%3E%3Ccircle cx='132' cy='94' r='.7' fill='%23E2A0B8' opacity='.3'/%3E%3C/svg%3E") 0 0 / 360px 360px; opacity: .75; } /* one layer: two stacked full-screen layers halved scroll fps */
 /* hero tint sits at z-index -1 (same layer as the cursor grid, earlier in paint order) so the grid shows through */
 .hero { background: none; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 80% at 70% 40%, rgba(20, 26, 46, .9) 0%, rgba(14, 17, 28, .6) 55%, rgba(7, 8, 15, .85) 100%); }
@@ -333,7 +297,7 @@ html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto
 
 /* section headings: a saber line ignites under the title as it scrolls in */
 .sec-head h2::after, .contact h2::after, .ship-copy h2::after { content: ""; display: block; height: 2px; width: 120px; margin-top: 18px; border-radius: 2px;
-  background: linear-gradient(90deg, #FFF5F9, var(--saber)); box-shadow: 0 0 8px 1px rgba(226, 160, 184, .6), 0 0 22px 4px rgba(226, 160, 184, .25); }
+  background: linear-gradient(90deg, var(--text), var(--holo)); box-shadow: 0 0 10px 1px rgba(168, 205, 239, .35); }
 html.motion .sec-head h2::after, html.motion .contact h2::after, html.motion .ship-copy h2::after { width: 0; opacity: 0; transition: width 1s var(--ease) .15s, opacity .2s .15s; }
 html.motion .m-head.in::after { width: 120px; opacity: 1; }
 
@@ -364,3 +328,76 @@ html.motion .ship-art img.m-media.in { clip-path: inset(-20% -20% -20% -20%); }
 .nav .blade i { border-radius: 2px; box-shadow: 0 0 2px 1px #fff, 0 0 8px 2px var(--saber), 0 0 18px 4px rgba(226, 160, 184, .35); }
 .saber.ignite .blade i { animation: ignite-thin .45s var(--ease), hum .11s steps(2) .45s infinite alternate; }
 @keyframes ignite-thin { 0% { box-shadow: 0 0 4px 2px #fff, 0 0 18px 6px var(--saber), 0 0 40px 12px rgba(226, 160, 184, .5); } }
+
+/* ── Batmobile centrepiece ─────────────────────────────── */
+.bm { margin: clamp(8px, 2vw, 24px) 0 clamp(72px, 9vw, 120px); }
+.bm-head { display: grid; grid-template-columns: auto 1fr; gap: clamp(20px, 4vw, 56px); align-items: end; margin-bottom: clamp(20px, 3vw, 36px); }
+.bm-rank { display: flex; align-items: flex-end; gap: 14px; margin: 0; padding-top: .12em; line-height: .8; }
+.bm-n { font: 700 clamp(6.5rem, 17vw, 15rem)/.78 var(--display); letter-spacing: -.045em; color: var(--text); }
+.bm-place { display: grid; gap: 10px; padding-bottom: .5em; font: 600 clamp(1.4rem, 2.6vw, 2.2rem)/1 var(--display); color: var(--holo); }
+.bm-place em { font: 500 15px/1 var(--display); font-style: normal; color: var(--muted); }
+.bm-intro { max-width: 52ch; padding-bottom: 6px; }
+.bm-event { font: 600 15px/1.3 var(--display); color: var(--holo); margin: 0 0 10px; }
+.bm-intro h3 { font-size: clamp(2rem, 4vw, 3rem); margin: 0 0 12px; }
+.bm-intro p:last-child { color: var(--muted); margin: 0; }
+.bm-clip { margin: 0; padding: 10px; }
+.bm-clip video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--void); }
+.bm-clip figcaption { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 4px 2px; }
+.bm-body { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(20px, 4vw, 48px); align-items: start; margin-top: clamp(24px, 3vw, 36px); }
+.bm-body .ticks li { color: var(--text); }
+.bm-photo { aspect-ratio: 16 / 10; }
+/* CAD strip: a justified row (each render keeps its own aspect so callouts land on the part) */
+.bm-cad { display: flex; gap: 14px; margin-top: clamp(24px, 3vw, 36px); align-items: flex-start; }
+.cad { flex: var(--ar, 1); min-width: 0; padding: 0; border: 0; background: none; text-align: left; color: inherit; cursor: zoom-in; display: grid; gap: 10px; }
+.cad:nth-child(1) { --ar: 1.79; } .cad:nth-child(2) { --ar: 1.02; } .cad:nth-child(3) { --ar: 1.1; }
+.cad-img { position: relative; display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #E3E6EC; }
+.cad-img img { display: block; width: 100%; height: auto; transition: transform .7s var(--ease); }
+.cad:hover .cad-img img { transform: scale(1.02); }
+.cad-cap { font-size: 14px; color: var(--muted); line-height: 1.45; } .cad-cap strong { color: var(--text); font-weight: 700; }
+.cad:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 12px; }
+/* callout: a ringed dot on the part, a leader, and a dark label (dark so it reads on the light render) */
+.co { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
+.co::before { content: ""; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--holo); box-shadow: 0 0 0 3px rgba(14, 17, 28, .85); }
+.co::after { content: ""; position: absolute; left: 0; bottom: 7px; width: 1px; height: 26px; background: #0E111C; }
+.co b { position: absolute; left: -2px; bottom: 32px; white-space: nowrap; font: 600 12px/1 var(--display); color: var(--text); background: rgba(14, 17, 28, .92); border: 1px solid rgba(168, 205, 239, .35); padding: 6px 8px; border-radius: 6px; }
+.co.dn::after { top: 7px; bottom: auto; } .co.dn b { top: 32px; bottom: auto; }
+.co.l b { left: auto; right: -2px; }
+.co.r b { left: -10px; }
+.co.mid b { left: 0; transform: translateX(-50%); }
+
+/* ── Project rows: media beside a ledger, alternating ─────── */
+.prows { display: grid; border-top: 1px solid var(--line); }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(24px, 3.5vw, 40px) 0; border-bottom: 1px solid var(--line); }
+.prow-media { position: relative; display: block; margin: 0; padding: 10px; cursor: pointer; color: inherit; font: inherit; }
+.prow-media video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; background: var(--void); transition: filter .5s; filter: saturate(.9) brightness(.92); }
+.prow:hover .prow-media video { filter: none; }
+.prow-media .play { left: 22px; bottom: 22px; }
+.prow:hover .play { background: var(--amber); color: #1A1420; }
+.prow-tags { font: 600 14px/1.4 var(--display); color: var(--holo); margin: 0 0 10px; }
+.prow-text h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 12px; }
+.prow-desc { color: var(--muted); max-width: 54ch; margin: 0; }
+.prow .proj-links { margin-top: 18px; }
+
+/* ── Experience: compact teaching rows + Batmobile pointer ── */
+.xp-ref { color: var(--muted); margin: 0; max-width: 64ch; } .xp-ref .link { margin-left: 6px; white-space: nowrap; }
+.xp-teach { margin-top: 28px; }
+.xp-teach h3 { font-size: 1.05rem; color: var(--holo); margin: 0 0 6px; }
+.xp-teach ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+.xp-teach li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.xp-teach li p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.xp-teach li p:first-child { color: var(--text); margin-bottom: 4px; } .xp-teach .num { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+@media (max-width: 980px) {
+  .bm-head { grid-template-columns: 1fr; align-items: start; gap: 18px; }
+  .bm-body, .prow { grid-template-columns: 1fr; }
+  .bm-cad { flex-direction: column; }
+  .cad { width: 100%; }
+  .xp-teach ul { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) { .co::after { height: 16px; } .co b { bottom: 22px; font-size: 11px; padding: 5px 7px; } .co.dn b { top: 22px; } }
+
+/* touch: inline links get a 44px hit area without moving the text */
+@media (pointer: coarse) { .link { padding-block: 14px; margin-block: -10px; } }
+.nav-contact { display: none; color: var(--muted); text-decoration: none; font: 500 15px/1 var(--display); padding: 14px 10px; }
+.nav-contact:hover { color: var(--text); }
+@media (max-width: 980px) { .nav-contact { display: inline-block; } }

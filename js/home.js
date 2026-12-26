@@ -13,52 +13,62 @@ const ICON = {
 };
 
 
-// ── Batmobile: the featured project ─────────────────────────
+// ── Batmobile: the centrepiece. Every label below comes from js/data.js (COMBAT). ─
 const C = COMBAT;
+const [rank] = C.stats; // "4th place · Semifinalist", "WATBOTS Combat Robotics Tournament 2026"
+const N = Object.fromEntries(C.numbers.map(n => [n.unit || n.n, n])); // g, cm, "3", "(0,0,0)"
+// callout positions (% of each render) are layout; the words are data.js facts
+const CALLOUTS = {
+  "cad-assembly": [{ x: 13, y: 53, t: "Forks", d: "dn" }, { x: 50, y: 47, t: "Vertical spinner", d: "dn mid" }, { x: 65, y: 21, t: "Chassis", d: "dn r" }],
+  "cad-weapon":   [{ x: 26, y: 26, t: `${N.g.n} ${N.g.unit} removed`, d: "r" }, { x: 51, y: 52, t: "Centre of mass at (0, 0, 0)", d: "dn mid" }],
+  "cad-mount":    [{ x: 61, y: 79, t: "Contacts the floor", d: "mid" }, { x: 69, y: 33, t: "Motor shaft", d: "r" }]
+};
+const cad = g => {
+  const key = g.src.split("/").pop().replace(/\.\w+$/, "");
+  return `<button class="cad" data-src="${esc(g.src)}" data-cap="${esc(g.title)}. ${esc(g.caption)}">
+    <span class="cad-img"><img src="${esc(g.src)}" alt="${esc(g.title)} in SOLIDWORKS" loading="lazy">
+      ${(CALLOUTS[key] || []).map(c => `<span class="co ${c.d || ""}" style="--x:${c.x}%;--y:${c.y}%"><b>${esc(c.t)}</b></span>`).join("")}</span>
+    <span class="cad-cap"><strong>${esc(g.title)}.</strong> ${esc(g.caption)}</span>
+  </button>`;
+};
 const feature = `
-  <article class="feature" id="batmobile">
-    <div class="feature-head">
-      <p class="status s-done">4th place, WATBOTS 2026 <span class="stack">Weapon and mount design, ${esc(C.team)}</span></p>
-      <h3>Batmobile</h3>
-      <p class="tile-desc">Vertical-spinner combat robot.</p>
-    </div>
-    <div class="bat-grid">
-      <figure class="bat-video frame">
-        <video controls playsinline preload="none" poster="${esc(C.video.poster)}" src="${esc(C.video.src)}"></video>
-        <figcaption>${esc(C.video.caption)}</figcaption>
-      </figure>
+  <article class="bm" id="batmobile">
+    <header class="bm-head">
+      <p class="bm-rank" aria-label="${esc(rank.v)}"><span class="bm-n">4th</span><span class="bm-place">place<em>Semifinalist</em></span></p>
+      <div class="bm-intro">
+        <p class="bm-event">${esc(rank.sub)}</p>
+        <h3>${esc(C.robot)}</h3>
+        <p>${esc(C.summary.replace(/\s*It finished 4th[^.]*\./, ""))}</p>
+      </div>
+    </header>
+    <figure class="bm-clip frame">
+      <video class="bm-loop" muted loop playsinline preload="metadata" poster="images/posters/batmobile-loop.webp" src="videos/batmobile-loop.mp4" aria-label="${esc(C.video.title)}, a 15-second muted clip"></video>
+      <figcaption><span>${esc(C.video.title)}. ${esc(C.video.caption)}</span>
+        <button class="btn btn-ghost btn-sm" data-video="${esc(C.video.src)}" data-cap="${esc(C.video.title)}. ${esc(C.video.caption)}">Watch the full fight</button></figcaption>
+    </figure>
+    <div class="bm-body">
       <ul class="ticks">${C.contributions.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-    </div>
-    <div class="bat-shots">
-      <button class="shot" data-src="${esc(C.photo)}" data-cap="Batmobile">
+      <button class="shot bm-photo" data-src="${esc(C.photo)}" data-cap="${esc(C.robot)}">
         <img src="${esc(C.photo)}" alt="Batmobile, a black vertical-spinner combat robot with forks" loading="lazy"><span>The robot</span>
       </button>
-      ${C.gallery.map(g => `<button class="shot" data-src="${esc(g.src)}" data-cap="${esc(g.title)}. ${esc(g.caption)}">
-        <img src="${esc(g.src)}" alt="${esc(g.title)} in SOLIDWORKS" loading="lazy"><span>${esc(g.title)}</span>
-      </button>`).join("")}
     </div>
+    <div class="bm-cad">${C.gallery.map(cad).join("")}</div>
   </article>`;
 
-// ── Projects: tiles; video previews play on hover, click opens the full player ─
-const tile = p => {
-  const wip = p.status === "in-progress";
+// ── Projects: media beside a short ledger; video previews play on hover, click opens the player ─
+const row = p => {
   const links = [
     p.github && `<a class="link" href="${esc(p.github)}" target="_blank" rel="noopener">Code${ext}</a>`,
     ...(p.gallery || []).map(g => `<button class="link" data-src="${esc(g.src)}" data-cap="${esc(g.caption)}">${esc(g.label)}</button>`),
     ...p.schematics.map(s => `<button class="link" data-src="${esc(s)}" data-cap="${esc(p.schematicCaption || p.title)}">Wiring diagram</button>`)
   ].filter(Boolean).join("");
-  return `<article class="tile${wip ? " tile-wip" : ""}">
-    ${p.video
-      ? `<button class="tile-media" data-video="${esc(p.video)}" data-cap="${esc(p.title)}${p.videoCaption ? ". " + esc(p.videoCaption) : ""}" aria-label="Play ${esc(p.title)} video">
-           <video muted loop playsinline preload="metadata" src="${esc(p.video)}#t=0.5" tabindex="-1"></video><span class="play">Play video</span></button>`
-      : p.image
-      ? `<button class="tile-media" data-src="${esc(p.image)}" data-cap="${esc(p.title)}${p.imageCaption ? ". " + esc(p.imageCaption) : ""}" aria-label="Open ${esc(p.title)} image">
-           <img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"><span class="play">View image</span></button>`
-      : `<div class="tile-media tile-blank" aria-hidden="true"><span>Build log incoming</span></div>`}
-    <div class="tile-body">
-      <p class="status ${wip ? "s-wip" : "s-done"}">${wip ? "In progress" : "Complete"} <span class="stack">${p.tags.map(esc).join(", ")}</span></p>
+  return `<article class="prow">
+    <button class="prow-media frame" data-video="${esc(p.video)}" data-cap="${esc(p.title)}${p.videoCaption ? ". " + esc(p.videoCaption) : ""}" aria-label="Play ${esc(p.title)} video">
+      <video muted loop playsinline preload="none" poster="images/posters/${esc(p.id)}.webp" src="${esc(p.video)}" tabindex="-1"></video><span class="play">Play video</span></button>
+    <div class="prow-text">
+      <p class="prow-tags">${p.tags.map(esc).join(" · ")}</p>
       <h3>${esc(p.title)}</h3>
-      <p class="tile-desc">${esc(p.desc)}</p>
+      <p class="prow-desc">${esc(p.desc)}</p>
       ${links ? `<div class="proj-links">${links}</div>` : ""}
     </div>
   </article>`;
@@ -66,25 +76,34 @@ const tile = p => {
 $("#projects").innerHTML = `
   <div class="sec-head"><h2>Projects.</h2></div>
   ${feature}
-  <div class="tiles">${PROJECTS.filter(p => p.status !== "in-progress").concat(PROJECTS.filter(p => p.status === "in-progress")).map(tile).join("")}</div>`;
-document.querySelectorAll(".tile-media video").forEach(v => {
-  const t = v.closest(".tile");
+  <div class="prows">${PROJECTS.filter(p => p.video).map(row).join("")}</div>`;
+document.querySelectorAll(".prow-media video").forEach(v => {
+  const t = v.closest(".prow");
   t.addEventListener("pointerenter", () => { if (!reduce) v.play().catch(() => {}); });
   t.addEventListener("pointerleave", () => v.pause());
 });
+// the fight loop plays only while on screen, never under reduced motion
+const loop = $(".bm-loop");
+if (loop && !reduce) new IntersectionObserver(([e]) => e.isIntersecting ? loop.play().catch(() => {}) : loop.pause(), { threshold: 0.3 }).observe(loop);
+if (loop && reduce) loop.setAttribute("controls", "");
 
-// ── Experience ──────────────────────────────────────────────
+// ── Experience: engineering roles as ledger rows; the WATBOT row points at Batmobile instead of repeating it; teaching roles compact ─
+const eng = EXPERIENCE.filter(x => x.tag !== "Teaching"), teach = EXPERIENCE.filter(x => x.tag === "Teaching");
 $("#experience").innerHTML = `
   <div class="sec-head"><h2>Experience.</h2></div>
-  <ol class="xp">${EXPERIENCE.map(x => `
+  <ol class="xp">${eng.map(x => `
     <li>
       <p class="xp-date num">${esc(x.dates)}</p>
       <div>
         <h3>${esc(x.role)}</h3>
         <p class="xp-org">${esc(x.org)}, ${esc(x.place)}</p>
-        <ul class="ticks">${x.points.map(pt => `<li>${esc(pt)}</li>`).join("")}</ul>
+        ${x.link === "combat"
+          ? `<p class="xp-ref">Weapon and motor-shaft mount design for ${esc(C.robot)}, ${esc(rank.v.split(" · ")[0])} at WATBOTS 2026. <a class="link" href="#batmobile">See ${esc(C.robot)}</a></p>`
+          : `<ul class="ticks">${x.points.map(pt => `<li>${esc(pt)}</li>`).join("")}</ul>`}
       </div>
     </li>`).join("")}</ol>
+  ${teach.length ? `<div class="xp-teach"><h3>Teaching</h3><ul>${teach.map(x => `
+    <li><p><b>${esc(x.role)}</b>, ${esc(x.org)} <span class="num">${esc(x.dates)}</span></p><p>${esc(x.points[0])}</p></li>`).join("")}</ul></div>` : ""}
   <div class="edu">
     <div class="frame edu-card"><h3>Education</h3><p><strong>${esc(EDUCATION.school)}</strong></p><p>${esc(EDUCATION.degree)}</p><p class="muted num">${esc(EDUCATION.dates)}</p></div>
     <div class="frame edu-card"><h3>Honors</h3><ul class="ticks">${HONORS.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>
@@ -145,7 +164,7 @@ function moveInd(a) {
 }
 const io = new IntersectionObserver(en => {
   en.forEach(x => { if (x.isIntersecting) moveInd(links.find(l => l.hash === "#" + x.target.id)); });
-}, { rootMargin: "-45% 0px -50% 0px" });
+}, { rootMargin: "-25% 0px -70% 0px" });
 ["top", "projects", "experience", "ship", "about", "contact"].forEach(id => io.observe(document.getElementById(id)));
 
 // ── Starfield: drops out of hyperspace on load, drifts with scroll ─

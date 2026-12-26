@@ -31,7 +31,7 @@ const ring = fine && !reduce ? Object.assign(document.createElement("div"), { id
 if (ring) { ring.setAttribute("aria-hidden", "true"); document.body.appendChild(ring); }
 let cx = innerWidth / 2, cy = innerHeight / 2, hx = 0, hy = 0;
 const hero = document.querySelector(".hero");
-let far = null, near = null; // star layers come from motion.js, which runs after this file
+let far = null; // the star layer comes from motion.js, which runs after this file
 
 // Dot grid on a canvas: dots near the cursor light up, bulge away from it and trail its motion; clicks send a shockwave.
 const grid = fine ? Object.assign(document.createElement("canvas"), { id: "dots" }) : null;
@@ -96,9 +96,8 @@ function tick(now) {
     if (!reduce) {
       hx = lerp(hx, (mouse.x / innerWidth - .5) * 2, 0.08); hy = lerp(hy, (mouse.y / innerHeight - .5) * 2, 0.08);
       if (hero && scrollY < innerHeight) { hero.style.setProperty("--hx", hx.toFixed(3)); hero.style.setProperty("--hy", hy.toFixed(3)); }
-      far ??= document.querySelector(".stars-far"); near ??= document.querySelector(".stars-near");
-      if (far) far.style.translate = `${(hx * 6).toFixed(1)}px ${(hy * 6).toFixed(1)}px`;
-      if (near) near.style.translate = `${(hx * 16).toFixed(1)}px ${(hy * 16).toFixed(1)}px`;
+      far ??= document.querySelector(".stars-far");
+      if (far) far.style.translate = `${(hx * 10).toFixed(1)}px ${(hy * 10).toFixed(1)}px`;
     }
     if (Math.abs(gx - mouse.x) + Math.abs(gy - mouse.y) + Math.abs(cx - mouse.x) + Math.abs(vx) + Math.abs(vy) > 0.4) busy = true;
   }
@@ -111,8 +110,8 @@ kick();
 
 // ── Pointer: ring states, panel spotlight + tilt, magnetic buttons ─
 if (fine) {
-  const panelSel = ".frame, .shot, .tile, .feature, .ledger div, .xp > li";
-  const tilters = ".bat-video, .tile, .ship-art";
+  const panelSel = ".frame, .shot, .ledger div, .xp > li";
+  const tilters = ".bm-clip, .prow-media, .ship-art";
   let magnet = null, panel = null, tilt = null;
   addEventListener("pointermove", e => {
     mouse.x = e.clientX; mouse.y = e.clientY;

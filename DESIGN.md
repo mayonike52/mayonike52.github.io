@@ -164,7 +164,7 @@ A cool, low-chroma navy stack lit by three pale, muted accents, each with one jo
 ## Typography
 
 **Display Font:** Chakra Petch (500, 600, 700), fallback system-ui. Squared, instrument-panel letterforms for headings, buttons, nav, labels and data values.
-**Body Font:** Atkinson Hyperlegible (400, 700), fallback system-ui. Chosen for reading speed; carries all prose, captions and list items.
+**Body Font:** Atkinson Hyperlegible (400, 700), fallback system-ui. Chosen for reading speed; carries all prose, captions and list items. Its zero is slashed and has no plain alternate, so a `Digits` face (Chakra Petch 0–9 only, self-hosted in `fonts/`, `unicode-range` U+0030–0039) sits first in `--body`.
 
 ### Hierarchy
 - **Display** (700, clamp(3rem, 8vw, 6rem), line-height .95, -.025em): the name in the hero, once per page.
@@ -275,13 +275,13 @@ Requested by the user ("cursor glow", "a lightsaber igniting as you scroll"), so
 - **Smooth scroll:** Lenis 1.1.13 from jsdelivr, progressive; page works without it.
 - Reduced motion turns off tilt, magnet, decode, reveals and smooth scroll; the saber still tracks progress without easing.
 - **Hero hologram:** the ship rendered as holo-blue text characters on a canvas (monospace is the rendering medium here), with a projector beam, scan line, glitch rows, and characters that scatter from the cursor.
-- **Project tiles:** three-up tiles; videos preview on hover and open in the lightbox player on click. Work in progress gets a saber-striped placeholder.
+- **Project rows:** one row per project on hairlines: video (poster frame from `images/posters/<id>.webp`) on the left, tags / title / description / links on the right. Videos preview on hover and open in the lightbox player on click.
 - The saber sits 72px outside the content column; under 1240px it becomes the top-edge blade.
 - **Pill nav:** floating rounded nav (1100px, shrinks to 980px and gains a hull fill once scrolled).
 - **Two-tone headings:** bold one-word statement, then a muted continuation at half size on its own line (#8790AA); replaces separate subtitle paragraphs.
 - **Skills ticker:** display-size skill names scroll slowly between Experience and the ship band, separated by saber dots; pauses on hover, static wrap under reduced motion.
-- **Projects first (user feedback):** Projects is the first section after the hero; Batmobile is its featured project card, then the tiles. Hero is name, role line and two actions only (resume, see projects); separate fact lists and filler subtitles were removed as clutter.
-- **Motion layer (js/motion.js):** section h2s ignite a saber underline as they scroll in; media reveals top-down like a hologram scan; two parallax star layers; skills ticker skews and speeds up with scroll velocity. Text itself is never split or animated per letter or word (removed for readability). Fully disabled under prefers-reduced-motion.
-- **Cursor layer:** a small soft holo glow follows the pointer (amber over clickable things), fine pointers only; the hero text and both star layers shift with the cursor at different depths. Hero is text only.
+- **Projects first (user feedback):** Projects is the first section after the hero; Batmobile is its centrepiece: a huge typographic "4th place", a muted 15s fight loop (plays only on screen; controls under reduced motion) with a link to the full fight, the contributions beside the robot photo, and the three CAD renders with callouts. Callout words come only from `COMBAT` in js/data.js. Experience points the WATBOT row at Batmobile instead of repeating it; teaching roles sit in a compact block. Hero is name and two actions only (resume, see projects); separate fact lists and filler subtitles were removed as clutter.
+- **Motion layer (js/motion.js):** section h2s draw a holo underline as they scroll in (holo, not saber: pink means in progress); media reveals top-down like a hologram scan; one parallax star layer carrying both star tiles (two stacked full-screen layers halved scroll fps); skills ticker skews and speeds up with scroll velocity. Text itself is never split or animated per letter or word (removed for readability). Fully disabled under prefers-reduced-motion.
+- **Cursor layer:** a small soft holo glow follows the pointer (amber over clickable things), fine pointers only; the hero text and the star layer shift with the cursor at different depths. Hero is text only.
 - **Cursor grid (canvas #dots):** dots light up around the cursor, bulge away from it and trail its motion; clicks send a pink shockwave; the grid scrolls at half speed and fast scrolling briefly reveals it whole. Per-frame values are written only to the elements that use them, never to `<html>` (that restyled every split heading letter and caused the cursor lag).
 - **Lightsaber placement:** the scroll-progress blade runs along the bottom edge of the floating nav pill on every screen size (no hilt), so it never sits beside content.

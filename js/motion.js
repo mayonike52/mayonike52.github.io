@@ -6,24 +6,22 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
   const q = s => [...document.querySelectorAll(s)];
   q(".sec-head h2, .contact h2, .ship-copy h2").forEach(el => el.classList.add("m-head")); // saber underline ignites on reveal
-  q(".bat-video, .tile-media, .shot, .ship-art img").forEach(el => el.classList.add("m-media"));
+  q(".bm-clip, .prow-media, .shot, .cad-img, .ship-art img").forEach(el => el.classList.add("m-media"));
 
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
     { rootMargin: "0px 0px -12% 0px" });
   q(".m-head, .m-media").forEach(el => io.observe(el));
 
-  // parallax star layers + ticker that leans and speeds up with scroll velocity
+  // parallax star layer + ticker that leans and speeds up with scroll velocity
   const far = Object.assign(document.createElement("div"), { className: "stars-far" });
-  const near = Object.assign(document.createElement("div"), { className: "stars-near" });
-  far.setAttribute("aria-hidden", "true"); near.setAttribute("aria-hidden", "true");
-  document.body.prepend(far, near);
+  far.setAttribute("aria-hidden", "true");
+  document.body.prepend(far);
   const track = document.querySelector(".ticker-track");
   let lastY = scrollY, vel = 0, raf = 0;
   function frame() {
     const y = scrollY, dv = y - lastY; lastY = y;
     vel += (dv - vel) * 0.2;
-    far.style.transform = `translate3d(0, ${-((y * 0.08) % 360)}px, 0)`;
-    near.style.transform = `translate3d(0, ${-((y * 0.22) % 520)}px, 0)`;
+    far.style.transform = `translate3d(0, ${-((y * 0.12) % 720)}px, 0)`; // 720 = both star tile sizes (360, 720), so the wrap is seamless
     if (track) {
       const v = Math.max(-40, Math.min(40, vel));
       track.style.setProperty("--skew", `${v * -0.25}deg`);
