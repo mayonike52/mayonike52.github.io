@@ -1,46 +1,16 @@
-// Immersive motion: headings assemble letter by letter, text materializes word by word,
-// media projects in like a hologram, stars drift in parallax, the ticker reacts to scroll speed.
+// Immersive motion: section headings ignite a saber underline, media projects in like a hologram, stars drift in parallax, the ticker reacts to scroll speed.
 // Content is fully visible without JS or with reduced motion; html.motion opts in to the hidden start states.
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const root = document.documentElement;
   root.classList.add("motion");
 
-  // wrap text nodes (keeping links and bold) into per-word or per-letter spans, numbered for stagger
-  function split(el, mode, start = 0) {
-    let i = start;
-    const walk = node => {
-      for (const n of [...node.childNodes]) {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          for (const part of n.textContent.split(/(\s+)/)) {
-            if (!part) continue;
-            if (/^\s+$/.test(part)) { frag.append(part); continue; }
-            const w = document.createElement("span"); w.className = "w";
-            if (mode === "ch") for (const c of part) { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; s.style.setProperty("--i", i++); w.append(s); }
-            else { w.textContent = part; w.style.setProperty("--i", i++); }
-            frag.append(w);
-          }
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1 && !n.matches("svg, video, img, input, kbd")) walk(n);
-      }
-    };
-    if (mode === "ch") el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
-    walk(el);
-    return i;
-  }
-
   const q = s => [...document.querySelectorAll(s)];
-  q(".sec-head h2, .contact h2, .ship-copy h2, .hero h1, .big-mail").forEach(el => { split(el, "ch"); el.classList.add("m-head"); });
-  q(".feature-head h3, .tile-body h3, .xp h3, .edu-card h3, .next h3").forEach(el => { split(el, "ch"); el.classList.add("m-head", "m-sm"); });
-  // bullet lists: each item continues the stagger of the one before so a list reads in sequence
-  q(".ticks").forEach(ul => { let i = 0; ul.querySelectorAll("li").forEach(li => { i = split(li, "w", i) + 4; li.classList.add("m-text"); }); });
-  q(".tile-desc, .about-copy > p, .next p, .ship-copy p:not(:has(a)), .xp-org, .xp-date, figcaption, .edu-card p")
-    .filter(el => !el.closest(".ticks")).forEach(el => { split(el, "w"); el.classList.add("m-text"); });
+  q(".sec-head h2, .contact h2, .ship-copy h2").forEach(el => el.classList.add("m-head")); // saber underline ignites on reveal
   q(".bat-video, .tile-media, .shot, .ship-art img").forEach(el => el.classList.add("m-media"));
 
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
     { rootMargin: "0px 0px -12% 0px" });
-  q(".m-head, .m-text, .m-media").forEach(el => io.observe(el));
+  q(".m-head, .m-media").forEach(el => io.observe(el));
 
   // parallax star layers + ticker that leans and speeds up with scroll velocity
   const far = Object.assign(document.createElement("div"), { className: "stars-far" });

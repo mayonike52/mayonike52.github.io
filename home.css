@@ -294,7 +294,7 @@ html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto
 .nav-links a { border-radius: 999px; }
 .nav-ind { bottom: 4px; }
 
-.sec-head h2 > span:not(.w), .contact h2 > span:not(.w), .ship-copy h2 > span:not(.w) { display: block; margin-top: .3em; font-size: .5em; line-height: 1.25; letter-spacing: -.01em; color: #8790AA; font-weight: 500; max-width: 30ch; }
+.sec-head h2 > span, .contact h2 > span, .ship-copy h2 > span { display: block; margin-top: .3em; font-size: .5em; line-height: 1.25; letter-spacing: -.01em; color: #8790AA; font-weight: 500; max-width: 30ch; }
 .sec-head { max-width: 900px; }
 
 .ticker { margin-top: clamp(96px, 12vw, 150px); border-block: 1px solid var(--line); overflow: hidden; padding: 18px 0;
@@ -331,24 +331,12 @@ html.lenis, html.lenis body { height: auto; } html.lenis { scroll-behavior: auto
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 80% at 70% 40%, rgba(20, 26, 46, .9) 0%, rgba(14, 17, 28, .6) 55%, rgba(7, 8, 15, .85) 100%); }
 .hero::after { z-index: -1; }
 
-html.motion .w { display: inline-block; }
-html.motion .ch { display: inline-block; opacity: 0; transform: translateY(.55em) rotateX(-75deg) scale(.9); filter: blur(10px); transform-origin: 50% 100%;
-  transition: opacity .6s var(--ease), transform 1s var(--ease), filter .7s var(--ease); transition-delay: calc(var(--i) * 32ms); }
-html.motion .m-sm .ch { transition-delay: calc(var(--i) * 14ms); }
-html.motion .m-head.in .ch { opacity: 1; transform: none; filter: none; }
-html.motion .hero h1 { animation: none; perspective: 600px; }
-
-/* section headings: a saber line ignites under the title once the letters land */
+/* section headings: a saber line ignites under the title as it scrolls in */
 .sec-head h2::after, .contact h2::after, .ship-copy h2::after { content: ""; display: block; height: 2px; width: 120px; margin-top: 18px; border-radius: 2px;
   background: linear-gradient(90deg, #FFF5F9, var(--saber)); box-shadow: 0 0 8px 1px rgba(226, 160, 184, .6), 0 0 22px 4px rgba(226, 160, 184, .25); }
-html.motion .sec-head h2::after, html.motion .contact h2::after, html.motion .ship-copy h2::after { width: 0; opacity: 0; transition: width 1s var(--ease) .45s, opacity .2s .45s; }
+html.motion .sec-head h2::after, html.motion .contact h2::after, html.motion .ship-copy h2::after { width: 0; opacity: 0; transition: width 1s var(--ease) .15s, opacity .2s .15s; }
 html.motion .m-head.in::after { width: 120px; opacity: 1; }
 
-html.motion .m-text .w { opacity: 0; transform: translateY(.45em); filter: blur(6px);
-  transition: opacity .55s var(--ease), transform .7s var(--ease), filter .55s var(--ease); transition-delay: calc(var(--i) * 12ms + 120ms); }
-html.motion .m-text.in .w { opacity: 1; transform: none; filter: none; }
-html.motion .ticks li.m-text::before { opacity: 0; transition: opacity .4s .2s; }
-html.motion .ticks li.m-text.in::before { opacity: 1; }
 
 /* media projects in top-down like a hologram powering on */
 html.motion .m-media { clip-path: inset(0 0 100% 0 round 12px); filter: brightness(1.8) saturate(0) hue-rotate(180deg);
