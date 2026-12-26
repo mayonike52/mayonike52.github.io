@@ -232,7 +232,7 @@ export function buildShip({ root, register }) {
   }
 
   // ════════════════ WORKBENCH (x = 10) ════════════════
-  let trashBot, tiny, bb, saber, r2;
+  let trashBot, tiny, bb, saber;
   {
     const X = 10, BY = 1.1, BZ = -2.2;
     at(root, box(8.6, 0.1, 1.4, 0x8394b3, 0.03, { metalness: 0.3, roughness: 0.5 }), X, BY - 0.05, BZ);
@@ -251,9 +251,6 @@ export function buildShip({ root, register }) {
     at(peg, cyl(0.17, 0.17, 0.1, P.slate, 24), 0.7, 0.35, 0.1).rotation.x = Math.PI / 2; at(peg, cyl(0.1, 0.1, 0.11, P.mist, 24), 0.7, 0.35, 0.1).rotation.x = Math.PI / 2;
     at(peg, box(0.28, 0.42, 0.07, P.butter, 0.035), 0.75, -0.35, 0.09); at(peg, box(0.2, 0.12, 0.02, P.navy, 0.01), 0.75, -0.25, 0.13);
     register(peg, "skills", "Tool wall — Skills", { pos: [X - 1.2, 2.4, 2.6], target: [X - 1.4, 2.2, BACK] });
-
-    // R2 blueprint on the wall
-    at(root, plane(1.8, 1.15, canvasTex(512, 330, (g, w, h) => { g.fillStyle = "#3d5687"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(255,255,255,.12)"; for (let x = 0; x < w; x += 20) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 20) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.strokeStyle = "#e6ebf7"; g.lineWidth = 3; g.beginPath(); g.moveTo(190, 280); g.lineTo(190, 150); g.arc(256, 150, 66, Math.PI, 0); g.lineTo(322, 280); g.stroke(); g.strokeRect(160, 170, 30, 110); g.strokeRect(322, 170, 30, 110); g.beginPath(); g.arc(256, 120, 12, 0, 7); g.stroke(); g.fillStyle = "#e6ebf7"; g.font = `600 22px ${SANS}`; g.fillText("R2 BUILD · REV A", 20, 34); g.font = `14px ${MONO}`; g.fillText("dome gears ???", 360, 300); })), X + 1.6, 2.35, BACK + 0.04);
 
     // trash collection robot on the bench
     trashBot = new THREE.Group(); trashBot.position.set(X - 3.0, BY, BZ + 0.1); trashBot.rotation.y = -0.3; trashBot.scale.setScalar(0.85); root.add(trashBot);
@@ -300,21 +297,6 @@ export function buildShip({ root, register }) {
       leds.forEach((l, i) => { const v = (Math.sin(t * 5 - i * 0.8) + 1) / 2; l.material.emissiveIntensity = 0.15 + v * v * (s.hovered === tiny ? 4 : 2); });
       if (Math.floor(t * 20) % 2 === 0) { const { ctx: g, canvas } = scopeTex.userData; g.fillStyle = "#14202a"; g.fillRect(0, 0, canvas.width, canvas.height); g.strokeStyle = "rgba(159,208,240,.15)"; for (let x = 0; x < 256; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 160); g.stroke(); } g.strokeStyle = "#9fe0c8"; g.lineWidth = 2.5; g.beginPath(); for (let x = 0; x <= 256; x += 4) { const y = 80 + Math.sin(x * 0.06 + t * 6) * 30 * Math.sin(t * 0.7 + x * 0.01); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); scopeTex.needsUpdate = true; }
     });
-
-    // R2 build on a turntable (floor, front-left)
-    r2 = new THREE.Group(); r2.position.set(X - 2.7, 0, 1.2); r2.rotation.y = 0.5; r2.scale.setScalar(0.9); root.add(r2);
-    at(r2, cyl(0.55, 0.6, 0.06, P.slate, 32), 0, 0.03, 0);
-    const frameM = mat(P.metal, steel), bodyG = at(r2, new THREE.Group(), 0, 0.28, 0);
-    for (const y of [0, 0.62]) { const rr = at(bodyG, new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.018, 8, 40), frameM), 0, y, 0); rr.rotation.x = Math.PI / 2; }
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; at(bodyG, cyl(0.014, 0.014, 0.62, frameM, 6), Math.cos(a) * 0.3, 0.31, Math.sin(a) * 0.3); }
-    for (const [st, len, c] of [[-0.2, 0.9, P.cream], [1.2, 0.5, P.cream], [2.6, 0.7, P.mist]]) at(bodyG, shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.58, 24, 1, true, st, len), mat(c, { side: THREE.DoubleSide }))), 0, 0.31, 0);
-    for (const [a, y] of [[0.2, 0.42], [0.45, 0.2], [1.45, 0.35]]) { const b = at(bodyG, box(0.1, 0.12, 0.012, P.blue, 0.005), Math.sin(a) * 0.312, y, Math.cos(a) * 0.312); b.rotation.y = a; }
-    const dome = shadow(new THREE.Mesh(new THREE.SphereGeometry(0.31, 32, 16, 0, Math.PI * 1.4, 0, Math.PI / 2), mat(0xb8c0d0, { metalness: 0.75, roughness: 0.3, side: THREE.DoubleSide }))); at(r2, dome, 0, 0.91, 0); dome.rotation.y = -0.6;
-    at(r2, sph(0.05, P.ink), 0.12, 1.1, 0.24);
-    const leg = () => { const g = new THREE.Group(); at(g, box(0.1, 0.8, 0.16, P.cream, 0.03), 0, 0.4, 0); at(g, box(0.18, 0.12, 0.3, P.slate, 0.03), 0, 0.06, 0.03); at(g, box(0.06, 0.4, 0.08, P.blue, 0.02), 0.051, 0.45, 0); return g; };
-    at(r2, leg(), -0.38, 0.06, 0); const ll = at(r2, leg(), 0.85, 0.09, 0.35); ll.rotation.set(0, 0.4, -Math.PI / 2);
-    const r2sign = at(r2, plane(0.42, 0.26, signTex(["R2", "build in progress"], hex(P.blush), hex(P.navy))), 0, 0.2, 0.62); r2sign.material.side = THREE.DoubleSide; r2sign.rotation.x = -0.5;
-    register(r2, "r2", "R2 build — in progress", { pos: [X - 1.8, 1.6, 4.4], target: [X - 2.5, 0.7, 1.2] });
 
     // Batmobile test box (floor, front-right)
     bb = new THREE.Group(); bb.position.set(X + 2.6, 0, 1.15); bb.rotation.y = -0.35; bb.scale.setScalar(0.85); root.add(bb);
@@ -490,7 +472,7 @@ export function buildShip({ root, register }) {
   return {
     rooms, anchors,
     droid: sd,
-    roomOf(id) { const map = { contact: 0, experience: 0, resume: 0, "deco-dice": 0, about: 1, suit: 1, skills: 2, "trash-robot": 2, tinyml: 2, r2: 2, combat: 2, "deco-saber": 2, bio: 3, "deco-jars": 3 }; return map[id] ?? -1; },
+    roomOf(id) { const map = { contact: 0, experience: 0, resume: 0, "deco-dice": 0, about: 1, suit: 1, skills: 2, "trash-robot": 2, tinyml: 2, combat: 2, "deco-saber": 2, bio: 3, "deco-jars": 3 }; return map[id] ?? -1; },
     update(t, dt, s) {
       const hov = s.hovered === droid, foc = s.focused === droid;
       if (!hov && !foc) { if (pause > 0) pause -= dt; else { droid.position.x += dir * dt * 0.3; if (droid.position.x > -0.6) { dir = -1; pause = 1.5 + Math.random() * 2; } if (droid.position.x < -2.6) { dir = 1; pause = 1.5 + Math.random() * 2; } } }

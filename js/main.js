@@ -360,7 +360,7 @@ async function select(id) {
 // ─────────────────────────────────────────────────────────────
 const LABELS = {
   about: ["About me", "Say hi to SD-01"], contact: ["Contact", "Open comms"], experience: ["Experience", "Read the flight log"], resume: ["Resume", "Open the PDF"],
-  skills: ["Skills", "See the tool wall"], "trash-robot": ["Trash robot", "Open project"], tinyml: ["TinyML", "Open project"], r2: ["R2 build", "In progress"],
+  skills: ["Skills", "See the tool wall"], "trash-robot": ["Trash robot", "Open project"], tinyml: ["TinyML", "Open project"],
   combat: ["Batmobile", "Combat robot, 4th place"], bio: ["Bio-robotics", "Where I'm headed"]
 };
 const labelEls = new Map();

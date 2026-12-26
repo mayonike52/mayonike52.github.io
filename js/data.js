@@ -19,29 +19,16 @@ export const PROFILE = {
 // status: "complete" | "in-progress"
 export const PROJECTS = [
   {
-    id: "r2",
-    title: "R2 Astromech Build",
-    status: "in-progress",
-    tags: ["Robotics", "Fabrication", "Personal build"],
-    desc: "An astromech-style droid I'm building at home right now. Frame, dome and panels are underway. Build log and photos coming soon.",
-    video: "",
-    videoCaption: "",
-    schematics: [],
-    schematicCaption: "",
-    github: "",
-    links: []
-  },
-  {
     id: "ik-arm",
     title: "Inverse Kinematics Robotic Arm",
     status: "complete",
     tags: ["Python", "NumPy", "MuJoCo", "Matplotlib", "pytest"],
-    desc: "Python and MuJoCo simulation of the arm on my trash-collecting robot. Solves forward and inverse kinematics, including elbow-up and elbow-down poses, and runs a pick and place. Solved all 10,000 random reachable targets above the floor.",
+    desc: "Python and MuJoCo simulation of the arm on my trash-collecting robot. Solves forward and inverse kinematics, including elbow-up and elbow-down poses, and runs a pick and place. Solved every target above the floor in a 10,000-target sweep.",
     image: "images/ik-arm/mujoco.webp",
     imageCaption: "Pick and place in the MuJoCo simulator.",
     gallery: [
       { src: "images/ik-arm/two_solutions.webp", label: "IK solutions", caption: "Two inverse kinematics solutions (elbow up and elbow down) for the target (10, 10)." },
-      { src: "images/ik-arm/sweep.webp", label: "Path sweep", caption: "10,000 targets solved; outcomes of 3,000 straight-line paths." }
+      { src: "images/ik-arm/sweep.webp", label: "Path sweep", caption: "10,000-target sweep (every target above the floor solved) and outcomes of 3,000 straight-line paths." }
     ],
     video: "videos/ik-arm.mp4",
     videoCaption: "Pick and place running in MuJoCo.",
@@ -54,8 +41,8 @@ export const PROJECTS = [
     id: "trash-robot",
     title: "Trash Collection Robot",
     status: "complete",
-    tags: ["Robotics", "Computer Vision", "Autonomous"],
-    desc: "Semi-autonomous robot built on Arduino with obstacle avoidance and a built-in robotic arm that picks up trash. Controlled from a phone over a Bluetooth module.",
+    tags: ["Robotics", "Arduino", "Obstacle avoidance"],
+    desc: "Semi-autonomous Arduino robot. An ultrasonic sensor detects obstacles so it can steer around them, and a 4-servo robotic arm, moved by commands from a phone over Bluetooth, picks up trash.",
     video: "videos/trash-robot.mp4",
     videoCaption: "",
     schematics: ["schematics/trash-robot-wiring.jpg"],
@@ -65,10 +52,10 @@ export const PROJECTS = [
   },
   {
     id: "tinyml",
-    title: "Optimized Neural Network on Arduino UNO",
+    title: "Neural Network on Arduino UNO",
     status: "complete",
-    tags: ["TinyML", "Neural Networks", "Optimization"],
-    desc: "Trained a 2-4-3 neural network in Python to classify ambient light into three categories from two LDR sensors, then deployed the optimized weights in embedded C for real-time inference within the Arduino UNO's 2 KB of RAM.",
+    tags: ["TinyML", "Neural Networks", "Embedded C"],
+    desc: "Trained a 2-4-3 neural network in Python to classify ambient light into three categories from two LDR sensors, then deployed the trained weights in embedded C for real-time inference within the Arduino UNO's 2 KB of RAM.",
     video: "videos/tinyml.mp4",
     videoCaption: "Network running on Arduino hardware.",
     schematics: [],
