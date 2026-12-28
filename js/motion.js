@@ -6,7 +6,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
   const q = s => [...document.querySelectorAll(s)];
   q(".sec-head h2, .contact h2, .ship-copy h2").forEach(el => el.classList.add("m-head")); // saber underline ignites on reveal
-  q(".bm-clip, .prow-media, .shot, .cad-img, .ship-art img").forEach(el => el.classList.add("m-media"));
+  q(".prow-media, .shot, .ship-art img").forEach(el => el.classList.add("m-media"));
 
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
     { rootMargin: "0px 0px -12% 0px" });

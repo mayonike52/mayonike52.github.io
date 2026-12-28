@@ -111,7 +111,7 @@ kick();
 // ── Pointer: ring states, panel spotlight + tilt, magnetic buttons ─
 if (fine) {
   const panelSel = ".frame, .shot, .ledger div, .xp > li";
-  const tilters = ".bm-clip, .prow-media, .ship-art";
+  const tilters = ".prow-media, .ship-art";
   let magnet = null, panel = null, tilt = null;
   addEventListener("pointermove", e => {
     mouse.x = e.clientX; mouse.y = e.clientY;
