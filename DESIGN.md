@@ -73,7 +73,7 @@ rounded:
 spacing:
   gutter: "clamp(20px, 5vw, 64px)"
   section: "clamp(80px, 11vw, 140px)"
-  max: "1180px"
+  max: "1440px"
   row: "14px"
   stack: "18px"
 components:
@@ -182,7 +182,7 @@ Headings use `text-wrap: balance`, prose uses `text-wrap: pretty`, and dates and
 
 ## Layout
 
-Content sits in a centred column (max 1180px) with a fluid gutter (clamp(20px, 5vw, 64px)). Sections are separated by generous top padding (clamp(80px, 11vw, 140px)); section heads cap at 760px. The ship band breaks the column to full width.
+Content sits in a centred column (max 1440px) with a fluid gutter (clamp(20px, 5vw, 64px)). Sections are separated by generous top padding (clamp(80px, 11vw, 140px)); section heads cap at 760px. The ship band breaks the column to full width.
 
 Composition is asymmetric two-column throughout: hero copy to manifest (1.35fr / 1fr), video to Batmobile detail (1.5fr / 1fr), project media to text (1.2fr / 1fr), about copy to skills (1.3fr / 1fr), ship copy to art (1fr / 1.25fr). Experience rows are a 210px date column beside the entry. At 980px every grid collapses to one column and section links leave the nav; at 640px the "Board the ship" nav button hides, body drops to 16px, and Batmobile thumbnails go from four columns to two.
 
