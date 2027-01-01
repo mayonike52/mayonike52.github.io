@@ -13,18 +13,17 @@ const ICON = {
 };
 
 
-// ── Batmobile: first project row, given a bit more weight (bigger media, result line, bullets, CAD strip) but the same shape as the rest ─
+// ── Batmobile: a project card like the rest, built from COMBAT; only a small result line sets it apart ─
 const C = COMBAT;
 const batmobile = {
-  id: "batmobile", featured: true, title: C.robot, tags: ["SOLIDWORKS", "Combat robotics", "Mechanical design"],
-  result: C.stats[0], // { v: "4th place · Semifinalist", sub: "WATBOTS Combat Robotics Tournament 2026" }
-  desc: C.summary.replace(/\s*It finished 4th[^.]*\./, ""), points: C.contributions,
+  id: "batmobile", title: C.robot, tags: ["SOLIDWORKS", "Combat robotics"],
+  result: "4th place, WATBOTS 2026", desc: C.summary.replace(/\s*It finished 4th[^.]*\./, ""),
   video: C.video.src, preview: "videos/batmobile-loop.mp4", videoCaption: `${C.video.title}. ${C.video.caption}`,
-  shots: [{ label: "Robot", src: C.photo, caption: C.robot }, ...C.gallery.map(g => ({ label: g.title, src: g.src, caption: `${g.title}. ${g.caption}` }))],
+  gallery: [...C.gallery.map(g => ({ label: g.title, src: g.src, caption: `${g.title}. ${g.caption}` })), { label: "Robot photo", src: C.photo, caption: C.robot }],
   schematics: []
 };
 
-// ── Projects: media beside a short ledger; video previews play on hover, click opens the player ─
+// ── Projects: a 2×2 grid of equal cards (video, tags, title, text, links); previews play on hover, click opens the player ─
 const row = p => {
   const links = [
     p.github && `<a class="link" href="${esc(p.github)}" target="_blank" rel="noopener">Code${ext}</a>`,
@@ -32,15 +31,13 @@ const row = p => {
     ...p.schematics.map(s => `<button class="link" data-src="${esc(s)}" data-cap="${esc(p.schematicCaption || p.title)}">Wiring diagram</button>`)
   ].filter(Boolean).join("");
   const media = `<button class="prow-media frame" data-video="${esc(p.video)}" data-cap="${esc(p.title)}${p.videoCaption ? ". " + esc(p.videoCaption) : ""}" aria-label="Play ${esc(p.title)} video">
-      <video muted loop playsinline preload="none" poster="images/posters/${esc(p.id)}.webp" src="${esc(p.preview || p.video)}" tabindex="-1"></video><span class="play">${p.featured ? "Watch the full fight" : "Play video"}</span></button>`;
-  return `<article class="prow${p.featured ? " feat" : ""}" id="${esc(p.id)}">
-    ${p.shots ? `<div class="prow-side">${media}<div class="prow-shots">${p.shots.map(g => `<button class="shot" data-src="${esc(g.src)}" data-cap="${esc(g.caption)}"><img src="${esc(g.src)}" alt="${esc(g.label)}" loading="lazy"><span>${esc(g.label)}</span></button>`).join("")}</div></div>` : media}
+      <video muted loop playsinline preload="none" poster="images/posters/${esc(p.id)}.webp" src="${esc(p.preview || p.video)}" tabindex="-1"></video><span class="play">Play video</span></button>`;
+  return `<article class="prow" id="${esc(p.id)}">
+    ${media}
     <div class="prow-text">
-      ${p.result ? `<p class="prow-result"><b>${esc(p.result.v.split(" · ")[0])}</b> ${esc(p.result.v.split(" · ")[1] || "")}, ${esc(p.result.sub)}</p>` : ""}
-      <p class="prow-tags">${p.tags.map(esc).join(" · ")}</p>
+      <p class="prow-tags">${p.result ? `<b>${esc(p.result)}</b> · ` : ""}${p.tags.map(esc).join(" · ")}</p>
       <h3>${esc(p.title)}</h3>
       <p class="prow-desc">${esc(p.desc)}</p>
-      ${p.points ? `<ul class="ticks">${p.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${links ? `<div class="proj-links">${links}</div>` : ""}
     </div>
   </article>`;
@@ -48,10 +45,7 @@ const row = p => {
 $("#projects").innerHTML = `
   <div class="sec-head"><h2>Projects.</h2></div>
   <div class="prows">${[batmobile, ...PROJECTS.filter(p => p.video)].map(row).join("")}</div>`;
-// the featured fight loop plays muted while on screen; the others preview on hover
-const feat = $(".prow.feat video");
-if (feat && !reduce) new IntersectionObserver(([e]) => e.isIntersecting ? feat.play().catch(() => {}) : feat.pause(), { threshold: 0.3 }).observe(feat);
-document.querySelectorAll(".prow:not(.feat) .prow-media video").forEach(v => {
+document.querySelectorAll(".prow-media video").forEach(v => {
   const t = v.closest(".prow");
   t.addEventListener("pointerenter", () => { if (!reduce) v.play().catch(() => {}); });
   t.addEventListener("pointerleave", () => v.pause());
