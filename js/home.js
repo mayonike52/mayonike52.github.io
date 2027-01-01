@@ -33,16 +33,24 @@ const row = p => {
   ].filter(Boolean).join("");
   const media = `<button class="prow-media frame" data-video="${esc(p.video)}" data-cap="${esc(p.title)}${p.videoCaption ? ". " + esc(p.videoCaption) : ""}" aria-label="Play ${esc(p.title)} video">
       <video muted loop playsinline preload="none" poster="images/posters/${esc(p.id)}.webp" src="${esc(p.preview || p.video)}" tabindex="-1"></video><span class="play">${p.featured ? "Watch the full fight" : "Play video"}</span></button>`;
-  return `<article class="prow${p.featured ? " feat" : ""}" id="${esc(p.id)}">
+  const shots = p.shots ? `<div class="prow-shots">${p.shots.map(g => `<button class="shot" data-src="${esc(g.src)}" data-cap="${esc(g.caption)}"><img src="${esc(g.src)}" alt="${esc(g.label)}" loading="lazy"><span>${esc(g.label)}</span></button>`).join("")}</div>` : "";
+  const more = `${p.points ? `<ul class="ticks">${p.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${links ? `<div class="proj-links">${links}</div>` : ""}`;
+  // featured: header (tags, title, result) on top, then media, then the details
+  if (p.featured) return `<article class="prow feat" id="${esc(p.id)}">
+    <header class="feat-head">
+      <div><p class="prow-tags">${p.tags.map(esc).join(" · ")}</p><h3>${esc(p.title)}</h3></div>
+      <p class="prow-result"><b>${esc(p.result.v.split(" · ")[0])}</b>${esc(p.result.v.split(" · ")[1] || "")}<span>${esc(p.result.sub)}</span></p>
+    </header>
+    ${media}${shots}
+    <div class="prow-text"><p class="prow-desc">${esc(p.desc)}</p>${more}</div>
+  </article>`;
+  return `<article class="prow" id="${esc(p.id)}">
     ${media}
-    ${p.shots ? `<div class="prow-shots">${p.shots.map(g => `<button class="shot" data-src="${esc(g.src)}" data-cap="${esc(g.caption)}"><img src="${esc(g.src)}" alt="${esc(g.label)}" loading="lazy"><span>${esc(g.label)}</span></button>`).join("")}</div>` : ""}
     <div class="prow-text">
-      ${p.result ? `<p class="prow-result"><b>${esc(p.result.v.split(" · ")[0])}</b> ${esc(p.result.v.split(" · ")[1] || "")}, ${esc(p.result.sub)}</p>` : ""}
       <p class="prow-tags">${p.tags.map(esc).join(" · ")}</p>
       <h3>${esc(p.title)}</h3>
       <p class="prow-desc">${esc(p.desc)}</p>
-      ${p.points ? `<ul class="ticks">${p.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-      ${links ? `<div class="proj-links">${links}</div>` : ""}
+      ${more}
     </div>
   </article>`;
 };
